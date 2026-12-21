@@ -1,0 +1,1475 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>felfrie</title>
+    <style>
+        :root {
+            --bg-white: #ffffff;
+            --bg-soft: #fdf7f9;
+            --pink-light: #f9d8e6;
+            --pink-accent: #e598b5;
+            --pink-dark: #c96a8e;
+            --black: #121212;
+            --gray-dark: #4a4a4a;
+            --gray-light: #e5e5e5;
+            --border: #ecd6df;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background-color: var(--bg-white);
+            color: var(--black);
+            font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+            font-size: 14px;
+            line-height: 1.5;
+            padding-bottom: 90px;
+        }
+
+        header {
+            background-color: var(--black);
+            color: var(--bg-white);
+            padding: 18px 16px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--pink-light);
+            position: sticky;
+            top: 0;
+            z-index: 100;
+        }
+
+        .logo {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 28px;
+            font-weight: 600;
+            letter-spacing: 3px;
+            text-transform: lowercase;
+            color: var(--bg-white);
+        }
+
+        .logo span {
+            color: var(--pink-light);
+        }
+
+        .header-actions {
+            display: flex;
+            gap: 10px;
+            align-items: center;
+        }
+
+        .cloud-status {
+            font-size: 10px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            color: var(--pink-light);
+            opacity: 0.85;
+        }
+
+        .btn-owner {
+            background: transparent;
+            border: 1px solid var(--pink-light);
+            color: var(--pink-light);
+            padding: 8px 14px;
+            font-size: 11px;
+            letter-spacing: 1px;
+            text-transform: uppercase;
+            cursor: pointer;
+            transition: 0.2s;
+            position: relative;
+            z-index: 101;
+        }
+
+        .btn-owner.active {
+            background: var(--pink-light);
+            color: var(--black);
+            font-weight: 600;
+        }
+
+        .modal-overlay {
+            position: fixed;
+            inset: 0;
+            background: rgba(18, 18, 18, 0.75);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 500;
+            padding: 16px;
+        }
+
+        .modal-overlay.open {
+            display: flex;
+        }
+
+        .modal-box {
+            background: var(--bg-white);
+            border: 1px solid var(--black);
+            width: 100%;
+            max-width: 400px;
+            padding: 20px;
+        }
+
+        .modal-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 20px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            margin-bottom: 12px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--pink-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        nav {
+            display: flex;
+            overflow-x: auto;
+            background: var(--bg-soft);
+            border-bottom: 1px solid var(--border);
+            padding: 0 8px;
+            scrollbar-width: none;
+        }
+
+        nav::-webkit-scrollbar {
+            display: none;
+        }
+
+        .nav-tab {
+            padding: 14px 16px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            color: var(--gray-dark);
+            background: none;
+            border: none;
+            border-bottom: 2px solid transparent;
+            white-space: nowrap;
+            cursor: pointer;
+            font-weight: 500;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+        }
+
+        .nav-tab.active {
+            color: var(--black);
+            border-bottom: 2px solid var(--black);
+            font-weight: 600;
+        }
+
+        .tab-del-btn {
+            color: var(--pink-dark);
+            font-weight: bold;
+            font-size: 14px;
+            padding: 0 4px;
+        }
+
+        .container {
+            max-width: 900px;
+            margin: 0 auto;
+            padding: 20px 16px;
+        }
+
+        .section-title {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 24px;
+            font-weight: 600;
+            text-transform: uppercase;
+            letter-spacing: 1.5px;
+            margin-bottom: 16px;
+            padding-bottom: 8px;
+            border-bottom: 1px solid var(--pink-light);
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .grid {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 14px;
+        }
+
+        @media (min-width: 650px) {
+            .grid {
+                grid-template-columns: repeat(3, 1fr);
+                gap: 20px;
+            }
+        }
+
+        .card {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .card-img-wrap {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3 / 4;
+            background: var(--bg-soft);
+            overflow: hidden;
+        }
+
+        .card-img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .badge {
+            position: absolute;
+            top: 8px;
+            left: 8px;
+            background: var(--black);
+            color: var(--pink-light);
+            font-size: 10px;
+            padding: 4px 8px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .badge.sold {
+            background: var(--pink-dark);
+            color: var(--bg-white);
+        }
+
+        .card-body {
+            padding: 12px;
+            display: flex;
+            flex-direction: column;
+            flex-grow: 1;
+            justify-content: space-between;
+        }
+
+        .card-title {
+            font-size: 13px;
+            font-weight: 500;
+            margin-bottom: 4px;
+            color: var(--black);
+        }
+
+        .card-meta {
+            font-size: 11px;
+            color: var(--gray-dark);
+            margin-bottom: 8px;
+        }
+
+        .card-price {
+            font-size: 14px;
+            font-weight: 600;
+            margin-bottom: 10px;
+        }
+
+        .old-price {
+            text-decoration: line-through;
+            color: #999;
+            font-weight: 400;
+            font-size: 12px;
+            margin-right: 6px;
+        }
+
+        .btn {
+            width: 100%;
+            padding: 10px;
+            background: var(--black);
+            color: var(--bg-white);
+            border: 1px solid var(--black);
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            transition: 0.2s;
+        }
+
+        .btn:hover {
+            background: var(--pink-dark);
+            border-color: var(--pink-dark);
+        }
+
+        .btn-pink {
+            background: var(--pink-light);
+            color: var(--black);
+            border-color: var(--pink-light);
+            font-weight: 600;
+        }
+
+        .btn-outline {
+            background: transparent;
+            color: var(--black);
+            border: 1px solid var(--black);
+        }
+
+        .admin-controls {
+            margin-top: 8px;
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+            border-top: 1px dashed var(--border);
+            padding-top: 8px;
+        }
+
+        .btn-sm {
+            padding: 6px;
+            font-size: 10px;
+        }
+
+        .admin-panel {
+            background: var(--bg-soft);
+            border: 1px solid var(--black);
+            padding: 16px;
+            margin-bottom: 24px;
+            display: none;
+        }
+
+        .admin-panel.open {
+            display: block;
+        }
+
+        .admin-panel h3 {
+            font-family: Georgia, "Times New Roman", serif;
+            font-size: 20px;
+            text-transform: uppercase;
+            margin-bottom: 12px;
+            border-bottom: 1px solid var(--border);
+            padding-bottom: 6px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .admin-block {
+            margin-bottom: 18px;
+            padding-bottom: 14px;
+            border-bottom: 1px solid var(--border);
+        }
+
+        .admin-block:last-child {
+            border-bottom: none;
+            margin-bottom: 0;
+            padding-bottom: 0;
+        }
+
+        .form-group {
+            margin-bottom: 12px;
+        }
+
+        label {
+            display: block;
+            font-size: 11px;
+            text-transform: uppercase;
+            letter-spacing: 0.5px;
+            margin-bottom: 4px;
+            color: var(--gray-dark);
+        }
+
+        input, select, textarea {
+            width: 100%;
+            padding: 10px;
+            border: 1px solid var(--border);
+            background: var(--bg-white);
+            font-size: 13px;
+            color: var(--black);
+            outline: none;
+        }
+
+        input:focus, select:focus, textarea:focus {
+            border-color: var(--black);
+        }
+
+        .hint-box {
+            background: var(--bg-white);
+            border: 1px solid var(--border);
+            padding: 10px;
+            font-size: 11px;
+            color: var(--gray-dark);
+            margin-bottom: 10px;
+            line-height: 1.4;
+        }
+
+        .cart-item {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            padding: 12px 0;
+            border-bottom: 1px solid var(--border);
+            gap: 12px;
+        }
+
+        .cart-item img {
+            width: 60px;
+            height: 80px;
+            object-fit: cover;
+            border: 1px solid var(--border);
+        }
+
+        .cart-item-info {
+            flex-grow: 1;
+        }
+
+        .delivery-options {
+            display: grid;
+            grid-template-columns: repeat(2, 1fr);
+            gap: 8px;
+            margin-bottom: 14px;
+        }
+
+        .delivery-card {
+            border: 1px solid var(--border);
+            padding: 10px;
+            text-align: center;
+            cursor: pointer;
+            font-size: 12px;
+            background: var(--bg-white);
+            position: relative;
+        }
+
+        .delivery-card.selected {
+            border: 1px solid var(--black);
+            background: var(--bg-soft);
+            font-weight: 600;
+        }
+
+        .pref-tag {
+            display: block;
+            font-size: 9px;
+            color: var(--pink-dark);
+            text-transform: uppercase;
+            margin-top: 2px;
+        }
+
+        .review-card {
+            border: 1px solid var(--border);
+            padding: 14px;
+            margin-bottom: 12px;
+            background: var(--bg-soft);
+        }
+
+        .review-header {
+            display: flex;
+            justify-content: space-between;
+            font-size: 12px;
+            font-weight: 600;
+            margin-bottom: 6px;
+        }
+
+        .chat-widget-btn {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: var(--black);
+            color: var(--pink-light);
+            border: 1px solid var(--pink-light);
+            padding: 12px 20px;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+            cursor: pointer;
+            z-index: 200;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+
+        .chat-box {
+            position: fixed;
+            bottom: 75px;
+            right: 20px;
+            width: 320px;
+            max-width: calc(100vw - 40px);
+            background: var(--bg-white);
+            border: 1px solid var(--black);
+            z-index: 200;
+            display: none;
+            flex-direction: column;
+            box-shadow: 0 8px 24px rgba(0,0,0,0.15);
+        }
+
+        .chat-box.open {
+            display: flex;
+        }
+
+        .chat-header {
+            background: var(--black);
+            color: var(--bg-white);
+            padding: 12px 14px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            font-size: 12px;
+            text-transform: uppercase;
+            letter-spacing: 1px;
+        }
+
+        .chat-messages {
+            height: 220px;
+            overflow-y: auto;
+            padding: 12px;
+            background: var(--bg-soft);
+            display: flex;
+            flex-direction: column;
+            gap: 8px;
+        }
+
+        .msg {
+            padding: 8px 10px;
+            font-size: 12px;
+            max-width: 85%;
+            border: 1px solid var(--border);
+        }
+
+        .msg.bot {
+            background: var(--bg-white);
+            align-self: flex-start;
+        }
+
+        .msg.user {
+            background: var(--pink-light);
+            color: var(--black);
+            align-self: flex-end;
+            border-color: var(--pink-accent);
+        }
+
+        .chat-form {
+            padding: 10px;
+            background: var(--bg-white);
+            border-top: 1px solid var(--border);
+            display: flex;
+            flex-direction: column;
+            gap: 6px;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 40px 16px;
+            color: var(--gray-dark);
+            border: 1px dashed var(--border);
+            background: var(--bg-soft);
+        }
+
+        .toast {
+            position: fixed;
+            top: 75px;
+            left: 50%;
+            transform: translateX(-50%);
+            background: var(--black);
+            color: var(--pink-light);
+            border: 1px solid var(--pink-light);
+            padding: 10px 20px;
+            font-size: 12px;
+            z-index: 600;
+            display: none;
+            text-align: center;
+        }
+    </style>
+</head>
+<body>
+
+<div id="toast" class="toast"></div>
+
+<div id="ownerModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-title">
+            <span>Вход для хозяйки</span>
+            <span style="cursor:pointer; font-size:16px;" onclick="closeOwnerModal()">×</span>
+        </div>
+        <form onsubmit="submitOwnerLogin(event)">
+            <div class="form-group">
+                <label>Пароль доступа</label>
+                <input type="password" id="ownerPassInput" placeholder="Введите пароль" required>
+            </div>
+            <button type="submit" class="btn btn-pink">Войти в панель</button>
+        </form>
+    </div>
+</div>
+
+<div id="exportModal" class="modal-overlay">
+    <div class="modal-box">
+        <div class="modal-title">
+            <span>Копия кода сайта</span>
+            <span style="cursor:pointer; font-size:16px;" onclick="closeExportModal()">×</span>
+        </div>
+        <p style="font-size: 12px; color: var(--gray-dark); margin-bottom: 10px;">
+            Скопируйте этот код с вшитыми ключами облака на ваш хостинг при первой настройке.
+        </p>
+        <div class="form-group">
+            <textarea id="exportedCodeArea" rows="6" readonly style="font-family: monospace; font-size: 11px;"></textarea>
+        </div>
+        <button type="button" class="btn btn-pink" onclick="copyExportedCode()">Скопировать код</button>
+    </div>
+</div>
+
+<header>
+    <div class="logo">felfrie<span>.</span></div>
+    <div class="header-actions">
+        <span id="cloudStatus" class="cloud-status"></span>
+        <button type="button" id="ownerBtn" class="btn-owner" onclick="handleOwnerClick()">Я хозяйка</button>
+    </div>
+</header>
+
+<nav id="navTabs"></nav>
+
+<div class="container">
+    <div id="adminPanel" class="admin-panel">
+        <h3>
+            <span>Панель управления</span>
+            <button type="button" class="btn btn-outline btn-sm" style="width:auto;" onclick="logoutAdmin()">Выйти</button>
+        </h3>
+
+        <div class="admin-block">
+            <label>Добавить новый товар</label>
+            <div class="form-group">
+                <input type="text" id="prodName" placeholder="Название вещи (например: Атласный корсет)">
+            </div>
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <input type="number" id="prodPrice" placeholder="Цена (руб.)">
+                <input type="number" id="prodOldPrice" placeholder="Старая цена (для скидки)">
+            </div>
+            <div class="form-group" style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <input type="text" id="prodSize" placeholder="Размер (XS, S, M, Единый)">
+                <select id="prodTabSelect"></select>
+            </div>
+            <div class="form-group">
+                <label>Фото товара (выбрать из галереи)</label>
+                <input type="file" id="prodImageFile" accept="image/*" onchange="previewImage(event)">
+                <input type="hidden" id="prodImageBase64">
+            </div>
+            <button type="button" class="btn btn-pink" onclick="addProduct()">Добавить товар на сайт</button>
+        </div>
+
+        <div class="admin-block">
+            <label>Управление вкладками</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="text" id="newTabName" placeholder="Название новой вкладки">
+                <button type="button" class="btn" style="width: auto; white-space: nowrap;" onclick="addCustomTab()">Добавить вкладку</button>
+            </div>
+        </div>
+
+        <div class="admin-block">
+            <label>Смена пароля хозяйки (шифруется в SHA-256)</label>
+            <div style="display: flex; gap: 8px;">
+                <input type="password" id="newAdminPass" placeholder="Новый пароль">
+                <button type="button" class="btn btn-outline" style="width: auto; white-space: nowrap;" onclick="changeAdminPassword()">Обновить пароль</button>
+            </div>
+        </div>
+
+        <div class="admin-block">
+            <label>Автоматическое сохранение в облако (JSONBin)</label>
+            <div class="hint-box">
+                Создайте аккаунт на jsonbin.io, скопируйте Master Key и нажмите «Создать / Подключить облако».
+            </div>
+            <div class="form-group">
+                <input type="text" id="cloudKey" placeholder="JSONBin Master Key ($2a$10$...)">
+            </div>
+            <div class="form-group">
+                <input type="text" id="cloudBinId" placeholder="Bin ID (создастся автоматически)">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin-bottom: 8px;">
+                <button type="button" class="btn btn-pink" onclick="initCloudBin()">Создать / Подключить облако</button>
+                <button type="button" class="btn btn-outline" onclick="syncToCloud(true)">Сохранить в облако</button>
+            </div>
+        </div>
+
+        <div class="admin-block">
+            <label>Настройки Telegram бота (для заказов и чата)</label>
+            <div class="form-group">
+                <input type="text" id="tgToken" placeholder="Bot Token (от @BotFather)">
+            </div>
+            <div class="form-group">
+                <input type="text" id="tgChatId" placeholder="Ваш Chat ID (от @userinfobot)">
+            </div>
+            <div style="display: grid; grid-template-columns: 1fr 1fr; gap: 8px;">
+                <button type="button" class="btn btn-outline" onclick="saveTgSettings()">Сохранить настройки бота</button>
+                <button type="button" class="btn" onclick="openExportModal()">Код с ключами</button>
+            </div>
+        </div>
+    </div>
+
+    <div id="mainContent"></div>
+</div>
+
+<button type="button" class="chat-widget-btn" onclick="toggleChat()">Написать хозяйке</button>
+
+<div id="chatBox" class="chat-box">
+    <div class="chat-header">
+        <span>Чат с магазином</span>
+        <span style="cursor:pointer;" onclick="toggleChat()">Закрыть</span>
+    </div>
+    <div id="chatMessages" class="chat-messages">
+        <div class="msg bot">Здравствуйте. Напишите ваш вопрос и оставьте контакт в Telegram — сообщение сразу поступит хозяйке магазина.</div>
+    </div>
+    <form class="chat-form" onsubmit="sendChatMessage(event)">
+        <input type="text" id="chatUser" placeholder="Ваш юзернейм в Telegram (@username)" required>
+        <div style="display: flex; gap: 6px;">
+            <input type="text" id="chatInput" placeholder="Ваш вопрос..." required>
+            <button type="submit" class="btn" style="width: auto; padding: 0 14px;">Отправить</button>
+        </div>
+    </form>
+</div>
+
+<script id="cloudConfig" type="application/json">
+{
+  "binId": "",
+  "apiKey": ""
+}
+</script>
+
+<script id="appData" type="application/json">
+{
+  "adminHash": "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4",
+  "tabs": [
+    {"id": "stock", "name": "Наличие", "system": true},
+    {"id": "sale", "name": "Скидки", "system": true},
+    {"id": "reviews", "name": "Отзывы", "system": true},
+    {"id": "cart", "name": "Корзина", "system": true},
+    {"id": "sold", "name": "Куплено", "system": true}
+  ],
+  "products": [
+    {
+      "id": 1,
+      "name": "Атласный топ с кружевом",
+      "price": 2400,
+      "oldPrice": null,
+      "size": "S",
+      "tab": "stock",
+      "sold": false,
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400' viewBox='0 0 300 400'><rect width='300' height='400' fill='%23fdf7f9'/><rect x='20' y='20' width='260' height='360' fill='none' stroke='%23f9d8e6' stroke-width='2'/><text x='150' y='195' font-family='Georgia, serif' font-size='22' fill='%23121212' text-anchor='middle' letter-spacing='3'>felfrie.</text><text x='150' y='220' font-family='sans-serif' font-size='11' fill='%23c96a8e' text-anchor='middle' letter-spacing='1'>АТЛАСНЫЙ ТОП</text></svg>"
+    },
+    {
+      "id": 2,
+      "name": "Приталенный жакет винтаж",
+      "price": 3200,
+      "oldPrice": 4500,
+      "size": "M",
+      "tab": "sale",
+      "sold": false,
+      "image": "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400' viewBox='0 0 300 400'><rect width='300' height='400' fill='%23121212'/><rect x='20' y='20' width='260' height='360' fill='none' stroke='%23f9d8e6' stroke-width='1'/><text x='150' y='195' font-family='Georgia, serif' font-size='22' fill='%23ffffff' text-anchor='middle' letter-spacing='3'>felfrie.</text><text x='150' y='220' font-family='sans-serif' font-size='11' fill='%23f9d8e6' text-anchor='middle' letter-spacing='1'>ЖАКЕТ ВИНТАЖ</text></svg>"
+    }
+  ],
+  "reviews": [
+    {
+      "id": 1,
+      "author": "@alina_v",
+      "text": "Вещь пришла в идеальном состоянии, упаковка очень красивая. Спасибо.",
+      "date": "18.12.2026"
+    }
+  ],
+  "tg": {
+    "token": "",
+    "chatId": ""
+  }
+}
+</script>
+
+<script>
+    const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"; // SHA-256 от 1234
+    const embeddedCloud = JSON.parse(document.getElementById('cloudConfig').textContent);
+    let cloud = JSON.parse(localStorage.getItem('felfrie_cloud')) || embeddedCloud;
+    if (embeddedCloud.binId && !cloud.binId) cloud = embeddedCloud;
+
+    let state = JSON.parse(localStorage.getItem('felfrie_state')) || JSON.parse(document.getElementById('appData').textContent);
+    if (!state.adminHash) state.adminHash = DEFAULT_HASH;
+
+    let cart = JSON.parse(localStorage.getItem('felfrie_cart')) || [];
+    let currentTab = 'stock';
+    let isAdmin = false;
+    let selectedDelivery = 'Озон (в предпочтении)';
+
+    /* Хеширование пароля в SHA-256, чтобы сам пароль нигде не хранился в открытом виде */
+    async function hashPassword(str) {
+        const encoder = new TextEncoder();
+        const data = encoder.encode(str);
+        const hashBuffer = await crypto.subtle.digest('SHA-256', data);
+        const hashArray = Array.from(new Uint8Array(hashBuffer));
+        return hashArray.map(b => b.toString(16).padStart(2, '0')).join('');
+    }
+
+    function setCloudStatus(text) {
+        document.getElementById('cloudStatus').textContent = text;
+    }
+
+    function saveLocal() {
+        try {
+            localStorage.setItem('felfrie_state', JSON.stringify(state));
+            localStorage.setItem('felfrie_cart', JSON.stringify(cart));
+            localStorage.setItem('felfrie_cloud', JSON.stringify(cloud));
+        } catch (e) {
+            showToast('Локальная память переполнена');
+        }
+    }
+
+    async function loadFromCloud() {
+        if (!cloud.binId || !cloud.apiKey) return;
+        setCloudStatus('Обновление...');
+        try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${cloud.binId}/latest`, {
+                headers: {
+                    'X-Master-Key': cloud.apiKey
+                }
+            });
+            if (res.ok) {
+                const data = await res.json();
+                if (data && data.record && data.record.tabs) {
+                    state = data.record;
+                    if (!state.adminHash) state.adminHash = DEFAULT_HASH;
+                    saveLocal();
+                    renderNav();
+                    renderContent();
+                    setCloudStatus('Облако активно');
+                }
+            } else {
+                setCloudStatus('Ошибка облака');
+            }
+        } catch (e) {
+            setCloudStatus('Офлайн');
+        }
+    }
+
+    async function syncToCloud(manual = false) {
+        saveLocal();
+        if (!cloud.binId || !cloud.apiKey) {
+            if (manual) showToast('Сначала укажите Master Key и создайте облако');
+            return;
+        }
+        setCloudStatus('Сохранение...');
+        try {
+            const res = await fetch(`https://api.jsonbin.io/v3/b/${cloud.binId}`, {
+                method: 'PUT',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': cloud.apiKey
+                },
+                body: JSON.stringify(state)
+            });
+            if (res.ok) {
+                setCloudStatus('Сохранено в облако');
+                if (manual) showToast('Все данные сохранены в облако');
+            } else {
+                setCloudStatus('Ошибка сохранения');
+                if (manual) showToast('Ошибка сохранения в облако. Проверьте ключ.');
+            }
+        } catch (e) {
+            setCloudStatus('Ошибка сети');
+            if (manual) showToast('Нет соединения с облаком');
+        }
+    }
+
+    async function initCloudBin() {
+        const key = document.getElementById('cloudKey').value.trim();
+        const existingBin = document.getElementById('cloudBinId').value.trim();
+
+        if (!key) {
+            showToast('Вставьте Master Key от JSONBin');
+            return;
+        }
+
+        cloud.apiKey = key;
+
+        if (existingBin) {
+            cloud.binId = existingBin;
+            saveLocal();
+            await loadFromCloud();
+            showToast('Облако подключено по Bin ID');
+            return;
+        }
+
+        setCloudStatus('Создание...');
+        try {
+            const res = await fetch('https://api.jsonbin.io/v3/b', {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-Master-Key': key,
+                    'X-Bin-Name': 'felfrie-store'
+                },
+                body: JSON.stringify(state)
+            });
+            if (res.ok) {
+                const data = await res.json();
+                cloud.binId = data.metadata.id;
+                document.getElementById('cloudBinId').value = cloud.binId;
+                saveLocal();
+                setCloudStatus('Облако активно');
+                showToast('Облако создано. Нажмите «Код с ключами», чтобы залить связку 1 раз.');
+            } else {
+                setCloudStatus('Ошибка ключа');
+                showToast('Неверный Master Key от JSONBin');
+            }
+        } catch (e) {
+            setCloudStatus('Ошибка сети');
+            showToast('Не удалось подключиться к JSONBin');
+        }
+    }
+
+    function showToast(text) {
+        const t = document.getElementById('toast');
+        t.textContent = text;
+        t.style.display = 'block';
+        setTimeout(() => { t.style.display = 'none'; }, 3500);
+    }
+
+    function handleOwnerClick() {
+        if (isAdmin) {
+            logoutAdmin();
+        } else {
+            document.getElementById('ownerPassInput').value = '';
+            document.getElementById('ownerModal').classList.add('open');
+            setTimeout(() => document.getElementById('ownerPassInput').focus(), 100);
+        }
+    }
+
+    function closeOwnerModal() {
+        document.getElementById('ownerModal').classList.remove('open');
+    }
+
+    async function submitOwnerLogin(e) {
+        e.preventDefault();
+        const pass = document.getElementById('ownerPassInput').value.trim();
+        const enteredHash = await hashPassword(pass);
+        if (enteredHash === state.adminHash) {
+            isAdmin = true;
+            closeOwnerModal();
+            const btn = document.getElementById('ownerBtn');
+            btn.classList.add('active');
+            btn.textContent = 'Панель открыта';
+            document.getElementById('adminPanel').classList.add('open');
+            document.getElementById('tgToken').value = state.tg.token || '';
+            document.getElementById('tgChatId').value = state.tg.chatId || '';
+            document.getElementById('cloudKey').value = cloud.apiKey || '';
+            document.getElementById('cloudBinId').value = cloud.binId || '';
+            updateTabSelect();
+            renderNav();
+            renderContent();
+            showToast('Режим хозяйки включен');
+        } else {
+            showToast('Неверный пароль');
+        }
+    }
+
+    async function changeAdminPassword() {
+        const input = document.getElementById('newAdminPass');
+        const newPass = input.value.trim();
+        if (newPass.length < 4) {
+            showToast('Пароль должен быть не короче 4 символов');
+            return;
+        }
+        state.adminHash = await hashPassword(newPass);
+        input.value = '';
+        showToast('Пароль изменен и зашифрован');
+        await syncToCloud();
+    }
+
+    function logoutAdmin() {
+        isAdmin = false;
+        const btn = document.getElementById('ownerBtn');
+        btn.classList.remove('active');
+        btn.textContent = 'Я хозяйка';
+        document.getElementById('adminPanel').classList.remove('open');
+        renderNav();
+        renderContent();
+        showToast('Вы вышли из панели хозяйки');
+    }
+
+    function updateTabSelect() {
+        const sel = document.getElementById('prodTabSelect');
+        sel.innerHTML = '';
+        state.tabs.forEach(t => {
+            if (t.id !== 'reviews' && t.id !== 'cart' && t.id !== 'sold') {
+                const opt = document.createElement('option');
+                opt.value = t.id;
+                opt.textContent = t.name;
+                sel.appendChild(opt);
+            }
+        });
+    }
+
+    function renderNav() {
+        const nav = document.getElementById('navTabs');
+        nav.innerHTML = '';
+        state.tabs.forEach(tab => {
+            const btn = document.createElement('button');
+            btn.type = 'button';
+            btn.className = 'nav-tab' + (currentTab === tab.id ? ' active' : '');
+            let label = tab.name;
+            if (tab.id === 'cart' && cart.length > 0) {
+                label += ` (${cart.length})`;
+            }
+            btn.innerHTML = `<span>${label}</span>`;
+
+            if (isAdmin && !tab.system) {
+                const del = document.createElement('span');
+                del.className = 'tab-del-btn';
+                del.textContent = '×';
+                del.onclick = (e) => {
+                    e.stopPropagation();
+                    deleteTab(tab.id);
+                };
+                btn.appendChild(del);
+            }
+
+            btn.onclick = () => {
+                currentTab = tab.id;
+                renderNav();
+                renderContent();
+            };
+            nav.appendChild(btn);
+        });
+    }
+
+    async function addCustomTab() {
+        const input = document.getElementById('newTabName');
+        const name = input.value.trim();
+        if (!name) return;
+        const id = 'tab_' + Date.now();
+        state.tabs.push({ id, name, system: false });
+        input.value = '';
+        updateTabSelect();
+        renderNav();
+        showToast('Вкладка добавлена');
+        await syncToCloud();
+    }
+
+    async function deleteTab(id) {
+        if (!confirm('Удалить эту вкладку?')) return;
+        state.tabs = state.tabs.filter(t => t.id !== id);
+        if (currentTab === id) currentTab = 'stock';
+        updateTabSelect();
+        renderNav();
+        renderContent();
+        await syncToCloud();
+    }
+
+    function previewImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        const reader = new FileReader();
+        reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
+                const canvas = document.createElement('canvas');
+                const maxW = 550;
+                const scale = Math.min(1, maxW / img.width);
+                canvas.width = img.width * scale;
+                canvas.height = img.height * scale;
+                const ctx = canvas.getContext('2d');
+                ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                const compressed = canvas.toDataURL('image/jpeg', 0.7);
+                document.getElementById('prodImageBase64').value = compressed;
+                showToast('Фото готово к публикации');
+            };
+            img.src = e.target.result;
+        };
+        reader.readAsDataURL(file);
+    }
+
+    async function addProduct() {
+        const name = document.getElementById('prodName').value.trim();
+        const price = Number(document.getElementById('prodPrice').value);
+        const oldPrice = Number(document.getElementById('prodOldPrice').value) || null;
+        const size = document.getElementById('prodSize').value.trim() || 'Единый';
+        const tab = document.getElementById('prodTabSelect').value;
+        const defaultSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400' viewBox='0 0 300 400'><rect width='300' height='400' fill='%23fdf7f9'/><rect x='20' y='20' width='260' height='360' fill='none' stroke='%23f9d8e6' stroke-width='2'/><text x='150' y='200' font-family='Georgia, serif' font-size='22' fill='%23121212' text-anchor='middle' letter-spacing='3'>felfrie.</text></svg>";
+        const image = document.getElementById('prodImageBase64').value || defaultSvg;
+
+        if (!name || !price) {
+            showToast('Укажите название и цену');
+            return;
+        }
+
+        state.products.unshift({
+            id: Date.now(),
+            name,
+            price,
+            oldPrice,
+            size,
+            tab,
+            sold: false,
+            image
+        });
+
+        document.getElementById('prodName').value = '';
+        document.getElementById('prodPrice').value = '';
+        document.getElementById('prodOldPrice').value = '';
+        document.getElementById('prodSize').value = '';
+        document.getElementById('prodImageFile').value = '';
+        document.getElementById('prodImageBase64').value = '';
+
+        renderContent();
+        showToast('Товар добавлен');
+        await syncToCloud();
+    }
+
+    async function markAsSold(id) {
+        const prod = state.products.find(p => p.id === id);
+        if (prod) {
+            prod.sold = true;
+            cart = cart.filter(cid => cid !== id);
+            renderNav();
+            renderContent();
+            showToast('Товар перенесен в раздел «Куплено»');
+            await syncToCloud();
+        }
+    }
+
+    async function deleteProduct(id) {
+        if (!confirm('Удалить товар навсегда?')) return;
+        state.products = state.products.filter(p => p.id !== id);
+        cart = cart.filter(cid => cid !== id);
+        renderNav();
+        renderContent();
+        showToast('Товар удален');
+        await syncToCloud();
+    }
+
+    function addToCart(id) {
+        if (!cart.includes(id)) {
+            cart.push(id);
+            saveLocal();
+            renderNav();
+            showToast('Добавлено в корзину');
+        } else {
+            currentTab = 'cart';
+            renderNav();
+            renderContent();
+        }
+    }
+
+    function removeFromCart(id) {
+        cart = cart.filter(cid => cid !== id);
+        saveLocal();
+        renderNav();
+        renderContent();
+    }
+
+    function renderContent() {
+        const container = document.getElementById('mainContent');
+        const tabObj = state.tabs.find(t => t.id === currentTab);
+
+        if (currentTab === 'reviews') {
+            renderReviews(container);
+            return;
+        }
+
+        if (currentTab === 'cart') {
+            renderCart(container);
+            return;
+        }
+
+        let items = [];
+        if (currentTab === 'sold') {
+            items = state.products.filter(p => p.sold);
+        } else if (currentTab === 'stock') {
+            items = state.products.filter(p => !p.sold && p.tab === 'stock');
+        } else if (currentTab === 'sale') {
+            items = state.products.filter(p => !p.sold && (p.tab === 'sale' || p.oldPrice));
+        } else {
+            items = state.products.filter(p => !p.sold && p.tab === currentTab);
+        }
+
+        let html = `<div class="section-title"><span>${tabObj ? tabObj.name : ''}</span></div>`;
+
+        if (items.length === 0) {
+            html += `<div class="empty-state">В этом разделе пока нет товаров.</div>`;
+            container.innerHTML = html;
+            return;
+        }
+
+        html += `<div class="grid">`;
+        items.forEach(p => {
+            const inCart = cart.includes(p.id);
+            html += `
+                <div class="card">
+                    <div class="card-img-wrap">
+                        <img src="${p.image}" class="card-img" alt="${p.name}">
+                        ${p.sold ? '<div class="badge sold">Продано</div>' : (p.oldPrice ? '<div class="badge">Скидка</div>' : '')}
+                    </div>
+                    <div class="card-body">
+                        <div>
+                            <div class="card-title">${p.name}</div>
+                            <div class="card-meta">Размер: ${p.size}</div>
+                            <div class="card-price">
+                                ${p.oldPrice ? `<span class="old-price">${p.oldPrice} ₽</span>` : ''}
+                                <span>${p.price} ₽</span>
+                            </div>
+                        </div>
+                        <div>
+                            ${!p.sold ? `
+                                <button type="button" class="btn ${inCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id})">
+                                    ${inCart ? 'В корзине' : 'В корзину'}
+                                </button>
+                            ` : ''}
+                            ${isAdmin ? `
+                                <div class="admin-controls">
+                                    ${!p.sold ? `<button type="button" class="btn btn-pink btn-sm" onclick="markAsSold(${p.id})">Продано</button>` : ''}
+                                    <button type="button" class="btn btn-outline btn-sm" onclick="deleteProduct(${p.id})">Удалить</button>
+                                </div>
+                            ` : ''}
+                        </div>
+                    </div>
+                </div>
+            `;
+        });
+        html += `</div>`;
+        container.innerHTML = html;
+    }
+
+    function renderReviews(container) {
+        let html = `
+            <div class="section-title"><span>Отзывы покупателей</span></div>
+            <div style="background: var(--bg-soft); border: 1px solid var(--border); padding: 14px; margin-bottom: 20px;">
+                <label>Оставить отзыв</label>
+                <div class="form-group">
+                    <input type="text" id="revAuthor" placeholder="Ваш ник в Telegram или имя">
+                </div>
+                <div class="form-group">
+                    <textarea id="revText" rows="2" placeholder="Напишите ваши впечатления о покупке..."></textarea>
+                </div>
+                <button type="button" class="btn" onclick="addReview()">Опубликовать отзыв</button>
+            </div>
+        `;
+
+        if (state.reviews.length === 0) {
+            html += `<div class="empty-state">Отзывов пока нет.</div>`;
+        } else {
+            state.reviews.forEach(r => {
+                html += `
+                    <div class="review-card">
+                        <div class="review-header">
+                            <span>${r.author}</span>
+                            <span style="color: var(--gray-dark); font-weight: 400;">${r.date}</span>
+                        </div>
+                        <div>${r.text}</div>
+                        ${isAdmin ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:8px; width:auto;" onclick="deleteReview(${r.id})">Удалить отзыв</button>` : ''}
+                    </div>
+                `;
+            });
+        }
+        container.innerHTML = html;
+    }
+
+    async function addReview() {
+        const author = document.getElementById('revAuthor').value.trim() || 'Покупатель';
+        const text = document.getElementById('revText').value.trim();
+        if (!text) {
+            showToast('Напишите текст отзыва');
+            return;
+        }
+        const date = new Date().toLocaleDateString('ru-RU');
+        state.reviews.unshift({ id: Date.now(), author, text, date });
+        renderContent();
+        showToast('Отзыв добавлен');
+        await syncToCloud();
+    }
+
+    async function deleteReview(id) {
+        state.reviews = state.reviews.filter(r => r.id !== id);
+        renderContent();
+        await syncToCloud();
+    }
+
+    function renderCart(container) {
+        const cartItems = state.products.filter(p => cart.includes(p.id) && !p.sold);
+        let html = `<div class="section-title"><span>Корзина и оформление</span></div>`;
+
+        if (cartItems.length === 0) {
+            html += `<div class="empty-state">Ваша корзина пуста.</div>`;
+            container.innerHTML = html;
+            return;
+        }
+
+        let total = 0;
+        cartItems.forEach(item => {
+            total += item.price;
+            html += `
+                <div class="cart-item">
+                    <img src="${item.image}" alt="${item.name}">
+                    <div class="cart-item-info">
+                        <div style="font-weight: 600;">${item.name}</div>
+                        <div style="font-size: 12px; color: var(--gray-dark);">Размер: ${item.size}</div>
+                        <div style="font-weight: 600; margin-top: 4px;">${item.price} ₽</div>
+                    </div>
+                    <button type="button" class="btn btn-outline" style="width: auto; padding: 6px 10px;" onclick="removeFromCart(${item.id})">Убрать</button>
+                </div>
+            `;
+        });
+
+        const deliveries = [
+            { name: 'Озон', pref: true },
+            { name: 'ВБ', pref: false },
+            { name: 'СДЭК', pref: false },
+            { name: 'Авито доставка', pref: false }
+        ];
+
+        html += `
+            <div style="margin: 16px 0; font-size: 16px; font-weight: 600; text-align: right;">
+                Итого: ${total} ₽
+            </div>
+
+            <form onsubmit="submitOrder(event)" style="background: var(--bg-soft); border: 1px solid var(--border); padding: 16px;">
+                <label>Выберите способ доставки</label>
+                <div class="delivery-options">
+                    ${deliveries.map(d => {
+                        const fullVal = d.pref ? `${d.name} (в предпочтении)` : d.name;
+                        const isSel = selectedDelivery === fullVal;
+                        return `
+                            <div class="delivery-card ${isSel ? 'selected' : ''}" onclick="selectDelivery('${fullVal}')">
+                                <div>${d.name}</div>
+                                ${d.pref ? '<span class="pref-tag">В предпочтении</span>' : ''}
+                            </div>
+                        `;
+                    }).join('')}
+                </div>
+
+                <div class="form-group">
+                    <label>Ваш юзернейм в Telegram (обязательно)</label>
+                    <input type="text" id="orderUser" placeholder="@username" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Город</label>
+                    <input type="text" id="orderCity" placeholder="Укажите ваш город" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Адрес пункта выдачи (для Озон, ВБ и др.)</label>
+                    <input type="text" id="orderPvz" placeholder="Улица, дом, номер пункта выдачи" required>
+                </div>
+
+                <button type="submit" class="btn btn-pink">Оформить заказ</button>
+            </form>
+        `;
+
+        container.innerHTML = html;
+    }
+
+    function selectDelivery(val) {
+        selectedDelivery = val;
+        renderContent();
+    }
+
+    async function sendTelegramNotification(text) {
+        const token = state.tg.token;
+        const chatId = state.tg.chatId;
+        if (!token || !chatId) return false;
+
+        try {
+            const res = await fetch(`https://api.telegram.org/bot${token}/sendMessage`, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    chat_id: chatId,
+                    text: text
+                })
+            });
+            return res.ok;
+        } catch (e) {
+            return false;
+        }
+    }
+
+    async function submitOrder(e) {
+        e.preventDefault();
+        const user = document.getElementById('orderUser').value.trim();
+        const city = document.getElementById('orderCity').value.trim();
+        const pvz = document.getElementById('orderPvz').value.trim();
+
+        const cartItems = state.products.filter(p => cart.includes(p.id) && !p.sold);
+        const itemsList = cartItems.map(i => `- ${i.name} (${i.size}) — ${i.price} ₽`).join('\n');
+        const total = cartItems.reduce((sum, i) => sum + i.price, 0);
+
+        const msg = `НОВЫЙ ЗАКАЗ НА САЙТЕ FELFRIE\n\nПокупатель: ${user}\nДоставка: ${selectedDelivery}\nГород: ${city}\nАдрес ПВЗ: ${pvz}\n\nТовары:\n${itemsList}\n\nСумма: ${total} ₽`;
+
+        await sendTelegramNotification(msg);
+
+        cart = [];
+        saveLocal();
+        renderNav();
+        renderContent();
+        showToast('Заказ оформлен. Хозяйка свяжется с вами в Telegram.');
+    }
+
+    function toggleChat() {
+        document.getElementById('chatBox').classList.toggle('open');
+    }
+
+    async function sendChatMessage(e) {
+        e.preventDefault();
+        const user = document.getElementById('chatUser').value.trim();
+        const input = document.getElementById('chatInput');
+        const text = input.value.trim();
+        if (!text) return;
+
+        const box = document.getElementById('chatMessages');
+        box.innerHTML += `<div class="msg user">${text}</div>`;
+        input.value = '';
+        box.scrollTop = box.scrollHeight;
+
+        const tgMsg = `СООБЩЕНИЕ ИЗ ЧАТА FELFRIE\nОт: ${user}\nВопрос: ${text}`;
+        const sent = await sendTelegramNotification(tgMsg);
+
+        setTimeout(() => {
+            box.innerHTML += `<div class="msg bot">${sent ? 'Сообщение отправлено хозяйке. Ответ придет вам в Telegram.' : 'Сообщение сохранено. Проверьте настройки бота в панели хозяйки.'}</div>`;
+            box.scrollTop = box.scrollHeight;
+        }, 400);
+    }
+
+    async function saveTgSettings() {
+        state.tg.token = document.getElementById('tgToken').value.trim();
+        state.tg.chatId = document.getElementById('tgChatId').value.trim();
+        showToast('Настройки Telegram сохранены');
+        await syncToCloud();
+    }
+
+    function buildFullHtmlString() {
+        const docClone = document.documentElement.cloneNode(true);
+        docClone.querySelector('#cloudConfig').textContent = JSON.stringify(cloud, null, 2);
+        docClone.querySelector('#appData').textContent = JSON.stringify(state, null, 2);
+        docClone.querySelector('#adminPanel').classList.remove('open');
+        docClone.querySelector('#ownerModal').classList.remove('open');
+        docClone.querySelector('#exportModal').classList.remove('open');
+        docClone.querySelector('#chatBox').classList.remove('open');
+        docClone.querySelector('#exportedCodeArea').value = '';
+        docClone.querySelector('#cloudStatus').textContent = '';
+        const btn = docClone.querySelector('#ownerBtn');
+        btn.classList.remove('active');
+        btn.textContent = 'Я хозяйка';
+        return '<!DOCTYPE html>\n' + docClone.outerHTML;
+    }
+
+    function openExportModal() {
+        document.getElementById('exportedCodeArea').value = buildFullHtmlString();
+        document.getElementById('exportModal').classList.add('open');
+    }
+
+    function closeExportModal() {
+        document.getElementById('exportModal').classList.remove('open');
+    }
+
+    async function copyExportedCode() {
+        const area = document.getElementById('exportedCodeArea');
+        area.select();
+        area.setSelectionRange(0, 999999);
+        try {
+            await navigator.clipboard.writeText(area.value);
+            showToast('Код с ключами облака скопирован');
+        } catch (err) {
+            document.execCommand('copy');
+            showToast('Код скопирован');
+        }
+    }
+
+    renderNav();
+    renderContent();
+    loadFromCloud();
+</script>
+
+</body>
+</html>
