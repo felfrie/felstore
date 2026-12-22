@@ -1562,7 +1562,7 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzhgaC3zwyxc5NSKCn
 
     renderNav();
     renderContent();
-    loadFromCloud(
+    loadFromCloud();
           if (window.location.search.includes('my_panel=99')) {
         document.getElementById('ownerBtn').style.display = 'inline-block';
         openOwnerModal();
@@ -1581,9 +1581,7 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzhgaC3zwyxc5NSKCn
             logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
         }
     });
-  
-    );
 </script>
 
-
-</body></html>
+</body>
+</html>
