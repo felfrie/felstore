@@ -610,7 +610,7 @@
     <div class="logo">felfrie<span>.</span></div>
     <div class="header-actions">
         <span id="cloudStatus" class="cloud-status"></span>
-        <button type="button" id="ownerBtn" class="btn-owner" onclick="handleOwnerClick()">Я хозяйка</button>
+        <button type="button" id="ownerBtn" class="btn-owner" style="display: none;" onclick="handleOwnerClick()">Я хозяйка</button>
     </div>
 </header>
 
@@ -1562,7 +1562,27 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzhgaC3zwyxc5NSKCn
 
     renderNav();
     renderContent();
-    loadFromCloud();
+    loadFromCloud(
+          if (window.location.search.includes('my_panel=99')) {
+        document.getElementById('ownerBtn').style.display = 'inline-block';
+        openOwnerModal();
+    }
+
+    let logoTaps = 0;
+    let logoTimer = null;
+    document.querySelector('.logo').addEventListener('click', () => {
+        logoTaps++;
+        clearTimeout(logoTimer);
+        if (logoTaps >= 5) {
+            logoTaps = 0;
+            document.getElementById('ownerBtn').style.display = 'inline-block';
+            handleOwnerClick();
+        } else {
+            logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
+        }
+    });
+  
+    );
 </script>
 
 
