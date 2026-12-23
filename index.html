@@ -1432,10 +1432,11 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
     }
 
     async function loadChatHistory() {
-              try {
+                      try {
             await fetch(GAS_CHAT_URL, {
                 method: 'POST',
-                headers: { 'Content-Type': 'application/json' },
+                mode: 'no-cors',
+                headers: { 'Content-Type': 'text/plain' },
                 body: JSON.stringify({
                     action: 'send',
                     sessionId: chatSessionId,
