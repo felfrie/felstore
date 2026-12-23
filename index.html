@@ -1433,8 +1433,9 @@
             const res = await fetch(`${GAS_CHAT_URL}?sessionId=${chatSessionId}`);
             if (!res.ok) return;
             const data = await res.json();
-            if (data.history && Array.isArray(data.history)) {
+                        if (data.history && Array.isArray(data.history)) {
                 renderChatMessages(data.history);
+                updateChatBadge(data.history);
             }
         } catch (e) {}
     }
