@@ -610,7 +610,7 @@
     <div class="logo">felfrie<span>.</span></div>
     <div class="header-actions">
         <span id="cloudStatus" class="cloud-status"></span>
-        <button type="button" id="ownerBtn" class="btn-owner" style="display: inline-block;" onclick="handleOwnerClick()">Я хозяйка</button>
+        <button type="button" id="ownerBtn" class="btn-owner" style="display: none;" onclick="handleOwnerClick()">Я хозяйка</button>
     </div>
 </header>
 
@@ -1044,9 +1044,10 @@
     function previewImage(event) {
         const file = event.target.files[0];
         if (!file) return;
-        const reader = new FileReader();
-        reader.onload = function(e) {
-            const             img.onload = function() {
+        const reader = new FileReader
+                reader.onload = function(e) {
+            const img = new Image();
+            img.onload = function() {
                 const canvas = document.createElement('canvas');
                 const maxW = 550;
                 const scale = Math.min(1, maxW / img.width);
