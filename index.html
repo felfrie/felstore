@@ -1453,6 +1453,28 @@
         box.innerHTML = html;
         box.scrollTop = box.scrollHeight;
     }
+    function updateChatBadge(history) {
+        const badge = document.getElementById('chatBadge');
+        if (!badge) return;
+
+        const adminMsgs = history.filter(m => m.sender === 'admin');
+        if (adminMsgs.length === 0) {
+            badge.style.display = 'none';
+            return;
+        }
+
+        const lastAdmin = adminMsgs[adminMsgs.length - 1];
+        const lastSeen = localStorage.getItem('felfrie_last_admin_msg') || '';
+
+        if (document.getElementById('chatBox').classList.contains('open')) {
+            localStorage.setItem('felfrie_last_admin_msg', lastAdmin.text + '|' + lastAdmin.time);
+            badge.style.display = 'none';
+        } else if ((lastAdmin.text + '|' + lastAdmin.time) !== lastSeen) {
+            badge.style.display = 'flex';
+        } else {
+            badge.style.display = 'none';
+        }
+    }
 
     async function sendChatMessage(e) {
         e.preventDefault();
