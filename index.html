@@ -1432,8 +1432,8 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
     }
 
     async function loadChatHistory() {
-        try {
-            const res = await fetch(GAS_CHAT_URL, {
+              try {
+            await fetch(GAS_CHAT_URL, {
                 method: 'POST',
                 headers: { 'Content-Type': 'application/json' },
                 body: JSON.stringify({
@@ -1442,7 +1442,6 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
                     text: fullMessage
                 })
             });
-            if (!res.ok) throw new Error('bad response');
             setTimeout(loadChatHistory, 1000);
         } catch (err) {
             box.innerHTML += `<div class="msg bot">Ошибка отправки: ${err.message}</div>`;
