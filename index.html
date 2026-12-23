@@ -1192,7 +1192,7 @@
         items.forEach(p => {
             const inCart = cart.includes(p.id);
             html += `
-                <div class="card">
+                <div class="card" id="product-${p.id}">
                     <div class="card-img-wrap">
                         <img src="${p.image}" class="card-img" alt="${p.name}">
                         ${p.sold ? '<div class="badge sold">Продано</div>' : (p.oldPrice ? '<div class="badge">Скидка</div>' : '')}
@@ -1212,6 +1212,7 @@
                                     ${inCart ? 'В корзине' : 'В корзину'}
                                 </button>
                             ` : ''}
+                            <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="shareProduct(${p.id})">Поделиться</button>
                             ${isAdmin ? `
                                 <div class="admin-controls">
                                     ${!p.sold ? `<button type="button" class="btn btn-pink btn-sm" onclick="markAsSold(${p.id})">Продано</button>` : ''}
@@ -1535,11 +1536,29 @@
             showToast('Код скопирован');
         }
     }
-
+    function shareProduct(id) {
+        const prod = state.products.find(p => p.id === id);
+        if (!prod) return;
+        const url = `${window.location.origin}${window.location.pathname}#product-${prod.id}`;
+        const text = `Это тебе точно подойдет`;
+        const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
+        window.open(tgUrl, '_blank');
+    }
     renderNav();
     renderContent();
     loadFromCloud();
-
+    if (window.location.hash.startsWith('#product-')) {
+        const hashId = window.location.hash.replace('#product-', '');
+        setTimeout(() => {
+            const el = document.getElementById('product-' + hashId);
+            if (el) {
+                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
+                el.style.transition = 'box-shadow 0.4s';
+                el.style.boxShadow = '0 0 0 3px var(--pink-dark)';
+                setTimeout(() => { el.style.boxShadow = ''; }, 3000);
+            }
+        }, 500);
+    }
     if (window.location.search.includes('my_panel=99')) {
         document.getElementById('ownerBtn').style.display = 'inline-block';
         handleOwnerClick();
