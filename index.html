@@ -477,7 +477,22 @@
             z-index: 200;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-
+.chat-badge {
+    position: absolute;
+    top: -8px;
+    right: -8px;
+    background: var(--pink-dark);
+    color: var(--bg-white);
+    font-size: 14px;
+    font-weight: bold;
+    width: 22px;
+    height: 22px;
+    border-radius: 50%;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+}
         .chat-box {
             position: fixed;
             bottom: 75px;
@@ -695,7 +710,10 @@
     <div id="mainContent"><div class="section-title"><span>Наличие</span></div><div class="empty-state">В этом разделе пока нет товаров.</div></div>
 </div>
 
-<button type="button" class="chat-widget-btn" onclick="toggleChat()">Написать хозяйке</button>
+<button type="button" class="chat-widget-btn" onclick="toggleChat()">
+    Написать хозяйке
+    <span id="chatBadge" class="chat-badge" style="display:none;">!</span>
+</button>
 
 <div id="chatBox" class="chat-box">
     <div class="chat-header">
