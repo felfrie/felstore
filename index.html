@@ -1433,15 +1433,21 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
 
     async function loadChatHistory() {
         try {
-            const res = await fetch(`${GAS_CHAT_URL}?sessionId=${chatSessionId}`);
-            if (!res.ok) return;
-            const data = await res.json();
-            if (data.history && Array.isArray(data.history)) {
-                renderChatMessages(data.history);
-            }
-        } catch (e) {}
-    }
-
+            const res = await fetch(GAS_CHAT_URL, {
+                method: 'POST',
+                headers: { 'Content-Type': 'application/json' },
+                body: JSON.stringify({
+                    action: 'send',
+                    sessionId: chatSessionId,
+                    text: fullMessage
+                })
+            });
+            if (!res.ok) throw new Error('bad response');
+            setTimeout(loadChatHistory, 1000);
+        } catch (err) {
+            box.innerHTML += `<div class="msg bot">Ошибка отправки: ${err.message}</div>`;
+            box.scrollTop = box.scrollHeight;
+        }
     function renderChatMessages(history) {
         const hash = JSON.stringify(history);
         if (hash === lastChatHash) return;
