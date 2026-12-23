@@ -764,7 +764,7 @@
 }</script>
 
 <script>
-    const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4"; // SHA-256 от 1234
+    const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
     const embeddedCloud = JSON.parse(document.getElementById('cloudConfig').textContent);
     let cloud = JSON.parse(localStorage.getItem('felfrie_cloud')) || embeddedCloud;
     if (embeddedCloud.binId && !cloud.binId) cloud = embeddedCloud;
@@ -777,7 +777,6 @@
     let isAdmin = false;
     let selectedDelivery = 'Озон (в предпочтении)';
 
-    /* Хеширование пароля в SHA-256, чтобы сам пароль нигде не хранился в открытом виде */
     async function hashPassword(str) {
         const encoder = new TextEncoder();
         const data = encoder.encode(str);
@@ -1017,7 +1016,6 @@
             nav.appendChild(btn);
         });
     }
-
     async function addCustomTab() {
         const input = document.getElementById('newTabName');
         const name = input.value.trim();
@@ -1044,8 +1042,8 @@
     function previewImage(event) {
         const file = event.target.files[0];
         if (!file) return;
-        const reader = new FileReader
-                reader.onload = function(e) {
+        const reader = new FileReader();
+        reader.onload = function(e) {
             const img = new Image();
             img.onload = function() {
                 const canvas = document.createElement('canvas');
@@ -1122,7 +1120,6 @@
         showToast('Товар возвращён в продажу');
         await syncToCloud();
 
-        /* Уведомление только админу (на все chat_id) */
         const msg = `ТОВАР ВОЗВРАЩЁН В ПРОДАЖУ\n\n${prod.name} (${prod.size}) — ${prod.price} ₽`;
         await sendTelegramNotification(msg);
     }
@@ -1364,7 +1361,6 @@
         renderContent();
     }
 
-    /* Telegram: поддержка нескольких chat_id через запятую */
     async function sendTelegramNotification(text) {
         const token = state.tg.token;
         const chatIds = (state.tg.chatId || '').split(',').map(s => s.trim()).filter(Boolean);
@@ -1401,7 +1397,6 @@
 
         await sendTelegramNotification(msg);
 
-        /* Все товары из корзины автоматически уходят в «Куплено» */
         cartItems.forEach(item => {
             const prod = state.products.find(p => p.id === item.id);
             if (prod) prod.sold = true;
@@ -1415,7 +1410,7 @@
         await syncToCloud();
     }
 
-const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFedpLCqNImqb7swa2XpolKAGO39_a3I-73IM_2ioOIVX4k1SrqJ/exec";
+    const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFedpLCqNImqb7swa2XpolKAGO39_a3I-73IM_2ioOIVX4k1SrqJ/exec";
     let chatSessionId = localStorage.getItem('felfrie_chat_session');
     if (!chatSessionId) {
         chatSessionId = 'user_' + Math.random().toString(36).substring(2, 10);
@@ -1432,22 +1427,16 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
     }
 
     async function loadChatHistory() {
-                      try {
-            await fetch(GAS_CHAT_URL, {
-                method: 'POST',
-                mode: 'no-cors',
-                headers: { 'Content-Type': 'text/plain' },
-                body: JSON.stringify({
-                    action: 'send',
-                    sessionId: chatSessionId,
-                    text: fullMessage
-                })
-            });
-            setTimeout(loadChatHistory, 1000);
-        } catch (err) {
-            box.innerHTML += `<div class="msg bot">Ошибка отправки: ${err.message}</div>`;
-            box.scrollTop = box.scrollHeight;
-        }
+        try {
+            const res = await fetch(`${GAS_CHAT_URL}?sessionId=${chatSessionId}`);
+            if (!res.ok) return;
+            const data = await res.json();
+            if (data.history && Array.isArray(data.history)) {
+                renderChatMessages(data.history);
+            }
+        } catch (e) {}
+    }
+
     function renderChatMessages(history) {
         const hash = JSON.stringify(history);
         if (hash === lastChatHash) return;
@@ -1477,7 +1466,7 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
         const fullMessage = `От (${user}): ${text}`;
 
         try {
-            const res = await fetch(GAS_CHAT_URL, {
+            await fetch(GAS_CHAT_URL, {
                 method: 'POST',
                 body: JSON.stringify({
                     action: 'send',
@@ -1485,11 +1474,9 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
                     text: fullMessage
                 })
             });
-            if (!res.ok) throw new Error('bad response');
             setTimeout(loadChatHistory, 1000);
         } catch (err) {
             box.innerHTML += `<div class="msg bot">Ошибка отправки. Попробуйте еще раз.</div>`;
-            box.scrollTop = box.scrollHeight;
         }
     }
 
@@ -1519,7 +1506,6 @@ const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFe
         const btn = docClone.querySelector('#ownerBtn');
         btn.classList.remove('active');
         btn.textContent = 'Я хозяйка';
-        /* Очищаем динамически отрендеренный DOM, чтобы экспорт был «чистым» */
         const mc = docClone.querySelector('#mainContent');
         if (mc) mc.innerHTML = '';
         const nt = docClone.querySelector('#navTabs');
