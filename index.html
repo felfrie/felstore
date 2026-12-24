@@ -635,6 +635,78 @@
         .to-top-btn.show {
             display: flex;
         }
+
+        .product-modal {
+            position: fixed;
+            inset: 0;
+            background: rgba(18,18,18,0.85);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            z-index: 550;
+            padding: 16px;
+        }
+
+        .product-modal.open { display: flex; }
+
+        .product-modal-box {
+            background: var(--bg-white);
+            border: 1px solid var(--black);
+            max-width: 420px;
+            width: 100%;
+            max-height: 90vh;
+            overflow-y: auto;
+            position: relative;
+        }
+
+        .product-modal-img {
+            position: relative;
+            width: 100%;
+            aspect-ratio: 3/4;
+            background: var(--bg-soft);
+        }
+
+        .product-modal-img img {
+            width: 100%;
+            height: 100%;
+            object-fit: cover;
+        }
+
+        .product-modal-close {
+            position: absolute;
+            top: 10px;
+            right: 10px;
+            background: var(--bg-white);
+            border: 1px solid var(--black);
+            width: 32px;
+            height: 32px;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .product-modal-nav {
+            position: absolute;
+            top: 50%;
+            transform: translateY(-50%);
+            background: rgba(255,255,255,0.85);
+            border: 1px solid var(--black);
+            width: 32px;
+            height: 32px;
+            font-size: 18px;
+            cursor: pointer;
+            z-index: 2;
+        }
+
+        .product-modal-nav.prev { left: 8px; }
+        .product-modal-nav.next { right: 8px; }
+        .product-modal-body { padding: 14px; }
+        .product-modal-dots {
+            text-align: center;
+            margin-top: 6px;
+            font-size: 12px;
+            color: var(--gray-dark);
+        }
     </style>
 </head>
 <body>
@@ -705,7 +777,6 @@
                 <select id="prodTabSelect"><option value="stock">Наличие</option><option value="sale">Скидки</option></select>
             </div>
             <div class="form-group">
-                          <div class="form-group">
                 <label>Фото товара (до 3 штук)</label>
                 <input type="file" id="prodImageFile" accept="image/*" multiple onchange="previewImage(event)">
                 <input type="hidden" id="prodImageBase64">
@@ -786,6 +857,10 @@
             <button type="submit" class="btn" style="width: auto; padding: 0 14px;">Отправить</button>
         </div>
     </form>
+</div>
+
+<div id="productModal" class="product-modal">
+    <div class="product-modal-box" id="productModalBox"></div>
 </div>
 
 <script id="cloudConfig" type="application/json">{
@@ -1132,7 +1207,7 @@
         await syncToCloud();
     }
 
-       function previewImage(event) {
+    function previewImage(event) {
         const files = Array.from(event.target.files).slice(0, 3);
         if (files.length === 0) return;
         const images = [];
@@ -1163,6 +1238,7 @@
             reader.readAsDataURL(file);
         });
     }
+
     async function addProduct() {
         const name = document.getElementById('prodName').value.trim();
         const price = Number(document.getElementById('prodPrice').value);
@@ -1170,7 +1246,7 @@
         const size = document.getElementById('prodSize').value.trim() || 'Единый';
         const tab = document.getElementById('prodTabSelect').value;
         const defaultSvg = "data:image/svg+xml;utf8,<svg xmlns='http://www.w3.org/2000/svg' width='300' height='400' viewBox='0 0 300 400'><rect width='300' height='400' fill='%23fdf7f9'/><rect x='20' y='20' width='260' height='360' fill='none' stroke='%23f9d8e6' stroke-width='2'/><text x='150' y='200' font-family='Georgia, serif' font-size='22' fill='%23121212' text-anchor='middle' letter-spacing='3'>felfrie.</text></svg>";
-                const imgRaw = document.getElementById('prodImageBase64').value;
+        const imgRaw = document.getElementById('prodImageBase64').value;
         let images = [];
         if (imgRaw) {
             try { images = JSON.parse(imgRaw); } catch (e) { images = [imgRaw]; }
@@ -1182,7 +1258,8 @@
             showToast('Укажите название и цену');
             return;
         }
-              state.products.unshift({
+
+        state.products.unshift({
             id: Date.now(),
             name,
             price,
@@ -1291,6 +1368,7 @@
             items = state.products.filter(p => !p.sold && p.tab === currentTab);
         }
         items.forEach(p => { if (!p.images) p.images = [p.image]; });
+
         let html = `<div class="section-title"><span>${tabObj ? tabObj.name : ''}</span></div>`;
 
         if (items.length === 0) {
@@ -1305,12 +1383,12 @@
             html += `
                 <div class="card" id="product-${p.id}">
                     <div class="card-img-wrap">
-                        <img src="${p.image}" class="card-img" alt="${p.name}">
+                        <img src="${p.image}" class="card-img" alt="${p.name}" onclick="openProduct(${p.id})" style="cursor:pointer;">
                         ${p.sold ? '<div class="badge sold">Продано</div>' : (p.oldPrice ? '<div class="badge">Скидка</div>' : '')}
                     </div>
                     <div class="card-body">
                         <div>
-                            <div class="card-title">${p.name}</div>
+                            <div class="card-title" onclick="openProduct(${p.id})" style="cursor:pointer;">${p.name}</div>
                             <div class="card-meta">Размер: ${p.size}</div>
                             <div class="card-price">
                                 ${p.oldPrice ? `<span class="old-price">${p.oldPrice} ₽</span>` : ''}
@@ -1655,6 +1733,7 @@
         docClone.querySelector('#ownerModal').classList.remove('open');
         docClone.querySelector('#exportModal').classList.remove('open');
         docClone.querySelector('#chatBox').classList.remove('open');
+        docClone.querySelector('#productModal').classList.remove('open');
         docClone.querySelector('#exportedCodeArea').value = '';
         docClone.querySelector('#cloudStatus').textContent = '';
         const btn = docClone.querySelector('#ownerBtn');
@@ -1696,6 +1775,60 @@
         const text = `Это тебе точно подойдет`;
         const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
         window.open(tgUrl, '_blank');
+    }
+
+    let productSlide = 0;
+    let productCurrent = null;
+
+    function openProduct(id) {
+        const prod = state.products.find(p => p.id === id);
+        if (!prod) return;
+        if (!prod.images) prod.images = [prod.image];
+        productCurrent = prod;
+        productSlide = 0;
+        renderProductModal();
+        document.getElementById('productModal').classList.add('open');
+    }
+
+    function closeProduct() {
+        document.getElementById('productModal').classList.remove('open');
+        productCurrent = null;
+    }
+
+    function slideProduct(dir) {
+        if (!productCurrent) return;
+        const imgs = productCurrent.images;
+        productSlide = (productSlide + dir + imgs.length) % imgs.length;
+        renderProductModal();
+    }
+
+    function renderProductModal() {
+        const p = productCurrent;
+        if (!p) return;
+        const imgs = p.images;
+        const img = imgs[productSlide];
+        const box = document.getElementById('productModalBox');
+        const isInCart = cart.includes(p.id);
+
+        box.innerHTML = `
+            <div class="product-modal-img">
+                <img src="${img}" alt="${p.name}">
+                <button type="button" class="product-modal-close" onclick="closeProduct()">×</button>
+                ${imgs.length > 1 ? `<button type="button" class="product-modal-nav prev" onclick="slideProduct(-1)">‹</button>` : ''}
+                ${imgs.length > 1 ? `<button type="button" class="product-modal-nav next" onclick="slideProduct(1)">›</button>` : ''}
+            </div>
+            <div class="product-modal-body">
+                ${imgs.length > 1 ? `<div class="product-modal-dots">${productSlide + 1} / ${imgs.length}</div>` : ''}
+                <div class="card-title" style="font-size:16px; margin-bottom:4px;">${p.name}</div>
+                <div class="card-meta">Размер: ${p.size}</div>
+                <div class="card-price" style="font-size:18px;">
+                    ${p.oldPrice ? `<span class="old-price">${p.oldPrice} ₽</span>` : ''}
+                    <span>${p.price} ₽</span>
+                </div>
+                ${!p.sold ? `<button type="button" class="btn ${isInCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}); closeProduct();">${isInCart ? 'В корзине' : 'В корзину'}</button>` : '<div class="badge sold" style="position:static; display:inline-block;">Продано</div>'}
+                <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="shareProduct(${p.id})">Поделиться</button>
+            </div>
+        `;
     }
 
     function renderMyOrders(container) {
@@ -1840,14 +1973,11 @@
     if (window.location.hash.startsWith('#product-')) {
         const hashId = window.location.hash.replace('#product-', '');
         setTimeout(() => {
-            const el = document.getElementById('product-' + hashId);
-            if (el) {
-                el.scrollIntoView({ behavior: 'smooth', block: 'center' });
-                el.style.transition = 'box-shadow 0.4s';
-                el.style.boxShadow = '0 0 0 3px var(--pink-dark)';
-                setTimeout(() => { el.style.boxShadow = ''; }, 3000);
+            const prod = state.products.find(p => String(p.id) === hashId);
+            if (prod) {
+                openProduct(prod.id);
             }
-        }, 500);
+        }, 600);
     }
 
     if (window.location.search.includes('my_panel=99')) {
