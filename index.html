@@ -990,7 +990,7 @@
     "chatId": "6192719562,5948885998"
   }
 }</script>
-    <script>
+<script>
     const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
     const embeddedCloud = JSON.parse(document.getElementById('cloudConfig').textContent);
     let cloud = JSON.parse(localStorage.getItem('felfrie_cloud')) || embeddedCloud;
@@ -1504,7 +1504,7 @@
         return true;
     }
 
-    function addToCart(id, event) {
+    async function addToCart(id, event) {
         const btn = event && event.target ? event.target : null;
         if (btn) flyToCart(btn);
         const prod = state.products.find(p => p.id === id);
@@ -1523,9 +1523,10 @@
             renderNav();
             renderContent();
         }
+        await syncToCloud();
     }
 
-    function removeFromCart(id) {
+    async function removeFromCart(id) {
         cart = cart.filter(cid => cid !== id);
         const prod = state.products.find(p => p.id === id);
         if (prod && prod.reservedBy === chatSessionId) {
@@ -1535,6 +1536,7 @@
         saveLocal();
         renderNav();
         renderContent();
+        await syncToCloud();
     }
 
     function renderContent() {
