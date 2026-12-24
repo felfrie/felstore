@@ -650,7 +650,7 @@
     <div class="logo">felfrie<span>.</span></div>
      <div class="header-actions">
         <span id="cloudStatus" class="cloud-status"></span>
-        <button type="button" id="themeBtn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
+        <button type="button" id="themeBtn" class="theme-toggle" onclick="toggleTheme()">🌑</button>
         <button type="button" id="ownerBtn" class="btn-owner" style="display: none;" onclick="handleOwnerClick()">Я хозяйка</button>
     </div>
 </header>
@@ -1648,13 +1648,13 @@
         document.body.classList.toggle('dark');
         const isDark = document.body.classList.contains('dark');
         localStorage.setItem('felfrie_theme', isDark ? 'dark' : 'light');
-        document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+        document.getElementById('themeBtn').textContent = isDark ? '🪷' : '🌑';
     }
 
     if (localStorage.getItem('felfrie_theme') === 'dark') {
         document.body.classList.add('dark');
         const btn = document.getElementById('themeBtn');
-        if (btn) btn.textContent = '☀️';
+        if (btn) btn.textContent = '🪷';
     }
 </script>
 
