@@ -810,7 +810,7 @@
       "id": "myorders",
       "name": "Мои заказы",
       "system": true
-    }
+    },
     {
       "id": "sold",
       "name": "Куплено",
@@ -1658,6 +1658,113 @@ if (currentTab === 'myorders') {
         const text = `Это тебе точно подойдет`;
         const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
         window.open(tgUrl, '_blank');
+    }
+        function renderMyOrders(container) {
+        const myOrders = (state.orders || []).filter(o => isAdmin || o.sessionId === chatSessionId);
+        let html = `<div class="section-title"><span>Мои заказы</span></div>`;
+
+        if (myOrders.length === 0) {
+            html += `<div class="empty-state">У вас пока нет заказов.</div>`;
+            container.innerHTML = html;
+            return;
+        }
+
+        myOrders.forEach(o => {
+            const statusLabel = o.cancelled ? 'Отменён' : o.status;
+            html += `
+                <div class="review-card" style="margin-bottom:16px;">
+                    <div class="review-header">
+                        <span>Заказ №${o.id}</span>
+                        <span style="color: var(--gray-dark); font-weight:400;">${o.createdAt}</span>
+                    </div>
+                    <div style="font-size:12px; color:var(--gray-dark); margin-bottom:8px;">
+                        Статус: <strong>${statusLabel}</strong><br>
+                        Доставка: ${o.delivery}<br>
+                        Город: ${o.city}, ПВЗ: ${o.pvz}
+                    </div>
+                    ${o.items.map(i => `
+                        <div class="cart-item" style="padding:8px 0;">
+                            <img src="${i.image}" alt="${i.name}">
+                            <div class="cart-item-info">
+                                <div style="font-weight:600;">${i.name}</div>
+                                <div style="font-size:12px; color:var(--gray-dark);">Размер: ${i.size}</div>
+                                <div style="font-weight:600; margin-top:4px;">${i.price} ₽</div>
+                            </div>
+                        </div>
+                    `).join('')}
+                    <div style="text-align:right; font-weight:600; margin-top:8px;">Итого: ${o.total} ₽</div>
+                    <div style="margin-top:10px; display:flex; gap:8px; flex-wrap:wrap;">
+                        ${!o.cancelled && o.status !== 'доставлен' ? `
+                            <button type="button" class="btn btn-outline btn-sm" style="width:auto;" onclick="cancelOrder(${o.id})">Отказаться</button>
+                        ` : ''}
+                        ${o.status === 'доставлен' && !o.reviewed && !o.cancelled ? `
+                            <button type="button" class="btn btn-pink btn-sm" style="width:auto;" onclick="reviewOrder(${o.id})">Оставить отзыв</button>
+                        ` : ''}
+                        ${isAdmin ? `
+                            <select onchange="setOrderStatus(${o.id}, this.value)" style="width:auto; padding:6px; font-size:11px;">
+                                <option value="новый" ${o.status === 'новый' ? 'selected' : ''}>новый</option>
+                                <option value="собран" ${o.status === 'собран' ? 'selected' : ''}>собран</option>
+                                <option value="отправлен" ${o.status === 'отправлен' ? 'selected' : ''}>отправлен</option>
+                                <option value="доставлен" ${o.status === 'доставлен' ? 'selected' : ''}>доставлен</option>
+                            </select>
+                        ` : ''}
+                    </div>
+                </div>
+            `;
+        });
+
+        container.innerHTML = html;
+    }
+
+    async function setOrderStatus(orderId, status) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order) return;
+        order.status = status;
+        saveLocal();
+        renderContent();
+        showToast('Статус заказа обновлён: ' + status);
+        await syncToCloud();
+    }
+
+    async function cancelOrder(orderId) {
+        if (!confirm('Отменить заказ? Товары вернутся в продажу.')) return;
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order || order.cancelled) return;
+        order.cancelled = true;
+        order.items.forEach(it => {
+            const prod = state.products.find(p => p.id === it.productId);
+            if (prod) prod.sold = false;
+        });
+        saveLocal();
+        renderNav();
+        renderContent();
+        showToast('Заказ отменён. Товары возвращены в продажу.');
+        await syncToCloud();
+
+        const msg = `❌ Заказ №${order.id} отменён (${order.user})`;
+        await sendTelegramNotification(msg);
+    }
+
+    async function reviewOrder(orderId) {
+        const order = state.orders.find(o => o.id === orderId);
+        if (!order || order.reviewed) return;
+        const text = prompt('Напишите отзыв о заказе:');
+        if (!text || !text.trim()) return;
+        const author = order.user || 'Покупатель';
+        const date = new Date().toLocaleDateString('ru-RU');
+        order.items.forEach(it => {
+            state.reviews.unshift({
+                id: Date.now() + Math.random(),
+                author,
+                text: `${it.name}: ${text.trim()}`,
+                date
+            });
+        });
+        order.reviewed = true;
+        saveLocal();
+        renderContent();
+        showToast('Спасибо за отзыв!');
+        await syncToCloud();
     }
     renderNav();
     renderContent();
