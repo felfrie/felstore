@@ -477,22 +477,24 @@
             z-index: 200;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
-.chat-badge {
-    position: absolute;
-    top: -8px;
-    right: -8px;
-    background: var(--pink-dark);
-    color: var(--bg-white);
-    font-size: 14px;
-    font-weight: bold;
-    width: 22px;
-    height: 22px;
-    border-radius: 50%;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    box-shadow: 0 2px 6px rgba(0,0,0,0.2);
-}
+
+        .chat-badge {
+            position: absolute;
+            top: -8px;
+            right: -8px;
+            background: var(--pink-dark);
+            color: var(--bg-white);
+            font-size: 14px;
+            font-weight: bold;
+            width: 22px;
+            height: 22px;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 2px 6px rgba(0,0,0,0.2);
+        }
+
         .chat-box {
             position: fixed;
             bottom: 75px;
@@ -583,7 +585,8 @@
             display: none;
             text-align: center;
         }
-                body.dark {
+
+        body.dark {
             --bg-white: #121212;
             --bg-soft: #1e1e1e;
             --pink-light: #e598b5;
@@ -594,6 +597,7 @@
             --gray-light: #2a2a2a;
             --border: #3a3a3a;
         }
+
         .theme-toggle {
             background: transparent;
             border: 1px solid var(--pink-light);
@@ -604,11 +608,13 @@
             transition: 0.2s;
             z-index: 101;
         }
+
         .theme-toggle:hover {
             background: var(--pink-light);
             color: var(--black);
         }
-                .to-top-btn {
+
+        .to-top-btn {
             position: fixed;
             bottom: 80px;
             right: 20px;
@@ -625,6 +631,7 @@
             justify-content: center;
             box-shadow: 0 4px 12px rgba(0,0,0,0.15);
         }
+
         .to-top-btn.show {
             display: flex;
         }
@@ -668,7 +675,7 @@
 
 <header>
     <div class="logo">felfrie<span>.</span></div>
-     <div class="header-actions">
+    <div class="header-actions">
         <span id="cloudStatus" class="cloud-status"></span>
         <button type="button" id="themeBtn" class="theme-toggle" onclick="toggleTheme()">🌑</button>
         <button type="button" id="ownerBtn" class="btn-owner" style="display: none;" onclick="handleOwnerClick()">Я хозяйка</button>
@@ -755,7 +762,9 @@
 
     <div id="mainContent"><div class="section-title"><span>Наличие</span></div><div class="empty-state">В этом разделе пока нет товаров.</div></div>
 </div>
+
 <button type="button" id="toTopBtn" class="to-top-btn" onclick="scrollToTop()" title="Наверх">↑</button>
+
 <button type="button" class="chat-widget-btn" onclick="toggleChat()">
     Написать хозяйке
     <span id="chatBadge" class="chat-badge" style="display:none;">!</span>
@@ -806,7 +815,7 @@
       "name": "Корзина",
       "system": true
     },
-        {
+    {
       "id": "myorders",
       "name": "Мои заказы",
       "system": true
@@ -831,7 +840,6 @@
     "chatId": "6192719562,5948885998"
   }
 }</script>
-
 <script>
     const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
     const embeddedCloud = JSON.parse(document.getElementById('cloudConfig').textContent);
@@ -841,18 +849,21 @@
     let state = JSON.parse(localStorage.getItem('felfrie_state')) || JSON.parse(document.getElementById('appData').textContent);
     if (!state.adminHash) state.adminHash = DEFAULT_HASH;
     if (!state.orders) state.orders = [];
-        if (!state.tabs.some(t => t.id === 'myorders')) {
+    if (!state.tabs.some(t => t.id === 'myorders')) {
         state.tabs.push({ id: 'myorders', name: 'Мои заказы', system: true });
     }
+
     let cart = JSON.parse(localStorage.getItem('felfrie_cart')) || [];
     let currentTab = 'stock';
     let isAdmin = false;
     let selectedDelivery = 'Озон (в предпочтении)';
+
     let chatSessionId = localStorage.getItem('felfrie_chat_session');
     if (!chatSessionId) {
         chatSessionId = 'user_' + Math.random().toString(36).substring(2, 10);
         localStorage.setItem('felfrie_chat_session', chatSessionId);
     }
+
     async function hashPassword(str) {
         const encoder = new TextEncoder();
         const data = encoder.encode(str);
@@ -889,6 +900,10 @@
                 if (data && data.record && data.record.tabs) {
                     state = data.record;
                     if (!state.adminHash) state.adminHash = DEFAULT_HASH;
+                    if (!state.orders) state.orders = [];
+                    if (!state.tabs.some(t => t.id === 'myorders')) {
+                        state.tabs.push({ id: 'myorders', name: 'Мои заказы', system: true });
+                    }
                     saveLocal();
                     renderNav();
                     renderContent();
@@ -1051,7 +1066,7 @@
         const sel = document.getElementById('prodTabSelect');
         sel.innerHTML = '';
         state.tabs.forEach(t => {
-            if (t.id !== 'reviews' && t.id !== 'cart' && t.id !== 'sold') {
+            if (t.id !== 'reviews' && t.id !== 'cart' && t.id !== 'sold' && t.id !== 'myorders') {
                 const opt = document.createElement('option');
                 opt.value = t.id;
                 opt.textContent = t.name;
@@ -1244,10 +1259,12 @@
             renderCart(container);
             return;
         }
-if (currentTab === 'myorders') {
-    renderMyOrders(container);
-    return;
-}
+
+        if (currentTab === 'myorders') {
+            renderMyOrders(container);
+            return;
+        }
+
         let items = [];
         if (currentTab === 'sold') {
             items = state.products.filter(p => p.sold);
@@ -1482,7 +1499,8 @@ if (currentTab === 'myorders') {
             const prod = state.products.find(p => p.id === item.id);
             if (prod) prod.sold = true;
         });
-                const order = {
+
+        const order = {
             id: Date.now(),
             sessionId: chatSessionId,
             user: user,
@@ -1503,6 +1521,7 @@ if (currentTab === 'myorders') {
             cancelled: false
         };
         state.orders.unshift(order);
+
         cart = [];
         saveLocal();
         renderNav();
@@ -1527,7 +1546,7 @@ if (currentTab === 'myorders') {
             const res = await fetch(`${GAS_CHAT_URL}?sessionId=${chatSessionId}`);
             if (!res.ok) return;
             const data = await res.json();
-                        if (data.history && Array.isArray(data.history)) {
+            if (data.history && Array.isArray(data.history)) {
                 renderChatMessages(data.history);
                 updateChatBadge(data.history);
             }
@@ -1547,6 +1566,7 @@ if (currentTab === 'myorders') {
         box.innerHTML = html;
         box.scrollTop = box.scrollHeight;
     }
+
     function updateChatBadge(history) {
         const badge = document.getElementById('chatBadge');
         if (!badge) return;
@@ -1653,6 +1673,7 @@ if (currentTab === 'myorders') {
             showToast('Код скопирован');
         }
     }
+
     function shareProduct(id) {
         const prod = state.products.find(p => p.id === id);
         if (!prod) return;
@@ -1661,7 +1682,8 @@ if (currentTab === 'myorders') {
         const tgUrl = `https://t.me/share/url?url=${encodeURIComponent(url)}&text=${encodeURIComponent(text)}`;
         window.open(tgUrl, '_blank');
     }
-        function renderMyOrders(container) {
+
+    function renderMyOrders(container) {
         const myOrders = (state.orders || []).filter(o => isAdmin || o.sessionId === chatSessionId);
         let html = `<div class="section-title"><span>Мои заказы</span></div>`;
 
@@ -1768,9 +1790,38 @@ if (currentTab === 'myorders') {
         showToast('Спасибо за отзыв!');
         await syncToCloud();
     }
+
+    function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('felfrie_theme', isDark ? 'dark' : 'light');
+        document.getElementById('themeBtn').textContent = isDark ? '🪷' : '🌑';
+    }
+
+    if (localStorage.getItem('felfrie_theme') === 'dark') {
+        document.body.classList.add('dark');
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.textContent = '🪷';
+    }
+
+    function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+        const btn = document.getElementById('toTopBtn');
+        if (!btn) return;
+        if (window.scrollY > 300) {
+            btn.classList.add('show');
+        } else {
+            btn.classList.remove('show');
+        }
+    });
+
     renderNav();
     renderContent();
     loadFromCloud();
+
     if (window.location.hash.startsWith('#product-')) {
         const hashId = window.location.hash.replace('#product-', '');
         setTimeout(() => {
@@ -1783,6 +1834,7 @@ if (currentTab === 'myorders') {
             }
         }, 500);
     }
+
     if (window.location.search.includes('my_panel=99')) {
         document.getElementById('ownerBtn').style.display = 'inline-block';
         handleOwnerClick();
@@ -1799,31 +1851,6 @@ if (currentTab === 'myorders') {
             handleOwnerClick();
         } else {
             logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
-        }
-    });
-        function toggleTheme() {
-        document.body.classList.toggle('dark');
-        const isDark = document.body.classList.contains('dark');
-        localStorage.setItem('felfrie_theme', isDark ? 'dark' : 'light');
-        document.getElementById('themeBtn').textContent = isDark ? '🪷' : '🌑';
-    }
-
-    if (localStorage.getItem('felfrie_theme') === 'dark') {
-        document.body.classList.add('dark');
-        const btn = document.getElementById('themeBtn');
-        if (btn) btn.textContent = '🪷';
-    }
-        function scrollToTop() {
-        window.scrollTo({ top: 0, behavior: 'smooth' });
-    }
-
-    window.addEventListener('scroll', () => {
-        const btn = document.getElementById('toTopBtn');
-        if (!btn) return;
-        if (window.scrollY > 300) {
-            btn.classList.add('show');
-        } else {
-            btn.classList.remove('show');
         }
     });
 </script>
