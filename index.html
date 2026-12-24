@@ -841,6 +841,9 @@
     let state = JSON.parse(localStorage.getItem('felfrie_state')) || JSON.parse(document.getElementById('appData').textContent);
     if (!state.adminHash) state.adminHash = DEFAULT_HASH;
     if (!state.orders) state.orders = [];
+        if (!state.tabs.some(t => t.id === 'myorders')) {
+        state.tabs.push({ id: 'myorders', name: 'Мои заказы', system: true });
+    }
     let cart = JSON.parse(localStorage.getItem('felfrie_cart')) || [];
     let currentTab = 'stock';
     let isAdmin = false;
