@@ -848,7 +848,11 @@
     let currentTab = 'stock';
     let isAdmin = false;
     let selectedDelivery = 'Озон (в предпочтении)';
-
+    let chatSessionId = localStorage.getItem('felfrie_chat_session');
+    if (!chatSessionId) {
+        chatSessionId = 'user_' + Math.random().toString(36).substring(2, 10);
+        localStorage.setItem('felfrie_chat_session', chatSessionId);
+    }
     async function hashPassword(str) {
         const encoder = new TextEncoder();
         const data = encoder.encode(str);
@@ -1508,11 +1512,6 @@ if (currentTab === 'myorders') {
     }
 
     const GAS_CHAT_URL = "https://script.google.com/macros/s/AKfycbzkP03yr6FeXOlnZFedpLCqNImqb7swa2XpolKAGO39_a3I-73IM_2ioOIVX4k1SrqJ/exec";
-    let chatSessionId = localStorage.getItem('felfrie_chat_session');
-    if (!chatSessionId) {
-        chatSessionId = 'user_' + Math.random().toString(36).substring(2, 10);
-        localStorage.setItem('felfrie_chat_session', chatSessionId);
-    }
     let lastChatHash = '';
 
     function toggleChat() {
