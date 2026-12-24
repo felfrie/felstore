@@ -583,6 +583,31 @@
             display: none;
             text-align: center;
         }
+                body.dark {
+            --bg-white: #121212;
+            --bg-soft: #1e1e1e;
+            --pink-light: #e598b5;
+            --pink-accent: #c96a8e;
+            --pink-dark: #f9d8e6;
+            --black: #ffffff;
+            --gray-dark: #b0b0b0;
+            --gray-light: #2a2a2a;
+            --border: #3a3a3a;
+        }
+        .theme-toggle {
+            background: transparent;
+            border: 1px solid var(--pink-light);
+            color: var(--pink-light);
+            padding: 8px 12px;
+            font-size: 14px;
+            cursor: pointer;
+            transition: 0.2s;
+            z-index: 101;
+        }
+        .theme-toggle:hover {
+            background: var(--pink-light);
+            color: var(--black);
+        }
     </style>
 </head>
 <body>
@@ -623,8 +648,9 @@
 
 <header>
     <div class="logo">felfrie<span>.</span></div>
-    <div class="header-actions">
+     <div class="header-actions">
         <span id="cloudStatus" class="cloud-status"></span>
+        <button type="button" id="themeBtn" class="theme-toggle" onclick="toggleTheme()">🌙</button>
         <button type="button" id="ownerBtn" class="btn-owner" style="display: none;" onclick="handleOwnerClick()">Я хозяйка</button>
     </div>
 </header>
@@ -1618,6 +1644,18 @@
             logoTimer = setTimeout(() => { logoTaps = 0; }, 1500);
         }
     });
+        function toggleTheme() {
+        document.body.classList.toggle('dark');
+        const isDark = document.body.classList.contains('dark');
+        localStorage.setItem('felfrie_theme', isDark ? 'dark' : 'light');
+        document.getElementById('themeBtn').textContent = isDark ? '☀️' : '🌙';
+    }
+
+    if (localStorage.getItem('felfrie_theme') === 'dark') {
+        document.body.classList.add('dark');
+        const btn = document.getElementById('themeBtn');
+        if (btn) btn.textContent = '☀️';
+    }
 </script>
 
 </body></html>
