@@ -1023,6 +1023,9 @@
         localStorage.setItem('felfrie_chat_session', chatSessionId);
     }
 
+    const CLOUDINARY_CLOUD_NAME = "zqrykadp";
+    const CLOUDINARY_UPLOAD_PRESET = "felfrie_unsigned";
+
     async function hashPassword(str) {
         const encoder = new TextEncoder();
         const data = encoder.encode(str);
@@ -1360,36 +1363,39 @@
         await syncToCloud();
     }
 
-    function previewImage(event) {
+    async function previewImage(event) {
         const files = Array.from(event.target.files).slice(0, 3);
         if (files.length === 0) return;
-        const images = [];
-        let processed = 0;
 
-        files.forEach(file => {
-            const reader = new FileReader();
-            reader.onload = function(e) {
-                const img = new Image();
-                img.onload = function() {
-                    const canvas = document.createElement('canvas');
-                    const maxW = 550;
-                    const scale = Math.min(1, maxW / img.width);
-                    canvas.width = img.width * scale;
-                    canvas.height = img.height * scale;
-                    const ctx = canvas.getContext('2d');
-                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
-                    const compressed = canvas.toDataURL('image/jpeg', 0.65);
-                    images.push(compressed);
-                    processed++;
-                    if (processed === files.length) {
-                        document.getElementById('prodImageBase64').value = JSON.stringify(images);
-                        showToast('Фото готовы к публикации (' + images.length + ')');
-                    }
-                };
-                img.src = e.target.result;
-            };
-            reader.readAsDataURL(file);
-        });
+        const urls = [];
+        showToast('Загрузка фото...');
+
+        for (const file of files) {
+            try {
+                const formData = new FormData();
+                formData.append('file', file);
+                formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+
+                const res = await fetch(
+                    `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+                    { method: 'POST', body: formData }
+                );
+
+                if (!res.ok) {
+                    const err = await res.json();
+                    throw new Error(err.error?.message || 'Ошибка загрузки');
+                }
+
+                const data = await res.json();
+                urls.push(data.secure_url);
+            } catch (e) {
+                showToast('Ошибка загрузки фото: ' + e.message);
+                return;
+            }
+        }
+
+        document.getElementById('prodImageBase64').value = JSON.stringify(urls);
+        showToast('Фото загружены (' + urls.length + ')');
     }
 
     async function addProduct() {
