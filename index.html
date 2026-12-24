@@ -897,6 +897,11 @@
             </div>
             <button type="button" class="btn btn-pink" onclick="saveFooter()">Сохранить футер</button>
         </div>
+
+        <div class="admin-block">
+            <label>Статистика</label>
+            <div id="adminStats" style="font-size:13px; line-height:1.8;"></div>
+        </div>
     </div>
 
     <div id="mainContent"><div class="section-title"><span>Наличие</span></div><div class="empty-state">В этом разделе пока нет товаров.</div></div>
@@ -985,7 +990,7 @@
     "chatId": "6192719562,5948885998"
   }
 }</script>
-<script>
+    <script>
     const DEFAULT_HASH = "03ac674216f3e15c761ee1a5e255f067953623c8b388b4459e13f978d7c846f4";
     const embeddedCloud = JSON.parse(document.getElementById('cloudConfig').textContent);
     let cloud = JSON.parse(localStorage.getItem('felfrie_cloud')) || embeddedCloud;
@@ -1071,6 +1076,7 @@
                     renderNav();
                     renderContent();
                     renderFooter();
+                    renderStats();
                     setCloudStatus('Облако активно');
                 }
             } else {
@@ -1199,6 +1205,7 @@
             updateTabSelect();
             renderNav();
             renderContent();
+            renderStats();
             showToast('Режим хозяйки включен');
         } else {
             showToast('Неверный пароль');
@@ -1307,6 +1314,29 @@
         await syncToCloud();
     }
 
+    function renderStats() {
+        const el = document.getElementById('adminStats');
+        if (!el) return;
+        const products = state.products || [];
+        const orders = state.orders || [];
+        const totalProducts = products.length;
+        const inStock = products.filter(p => !p.sold).length;
+        const sold = products.filter(p => p.sold).length;
+        const totalOrders = orders.length;
+        const newOrders = orders.filter(o => o.status === 'новый' && !o.cancelled).length;
+        const delivered = orders.filter(o => o.status === 'доставлен' && !o.cancelled).length;
+        const cancelled = orders.filter(o => o.cancelled).length;
+        const sumSold = products.filter(p => p.sold).reduce((s, p) => s + (p.price || 0), 0);
+        const sumDelivered = orders.filter(o => o.status === 'доставлен' && !o.cancelled).reduce((s, o) => s + (o.total || 0), 0);
+
+        el.innerHTML = `
+            <div>👗 Товаров: <strong>${totalProducts}</strong> (в наличии: ${inStock}, продано: ${sold})</div>
+            <div>📦 Заказов: <strong>${totalOrders}</strong> (новых: ${newOrders}, доставлено: ${delivered}, отменено: ${cancelled})</div>
+            <div>💰 Сумма проданных товаров: <strong>${sumSold} ₽</strong></div>
+            <div>✅ Сумма доставленных заказов: <strong>${sumDelivered} ₽</strong></div>
+        `;
+    }
+
     async function addCustomTab() {
         const input = document.getElementById('newTabName');
         const name = input.value.trim();
@@ -1405,6 +1435,7 @@
         document.getElementById('prodImageBase64').value = '';
 
         renderContent();
+        renderStats();
         showToast('Товар добавлен');
         await syncToCloud();
     }
@@ -1416,6 +1447,7 @@
             cart = cart.filter(cid => cid !== id);
             renderNav();
             renderContent();
+            renderStats();
             showToast('Товар перенесен в раздел «Куплено»');
             await syncToCloud();
         }
@@ -1427,6 +1459,7 @@
         prod.sold = false;
         renderNav();
         renderContent();
+        renderStats();
         showToast('Товар возвращён в продажу');
         await syncToCloud();
 
@@ -1440,6 +1473,7 @@
         cart = cart.filter(cid => cid !== id);
         renderNav();
         renderContent();
+        renderStats();
         showToast('Товар удален');
         await syncToCloud();
     }
@@ -1464,13 +1498,25 @@
         setTimeout(() => fly.remove(), 700);
     }
 
+    function isReservedByOther(p) {
+        if (!p.reservedBy || p.reservedBy === chatSessionId) return false;
+        if (!p.reservedUntil || Date.now() > p.reservedUntil) return false;
+        return true;
+    }
+
     function addToCart(id, event) {
         const btn = event && event.target ? event.target : null;
         if (btn) flyToCart(btn);
+        const prod = state.products.find(p => p.id === id);
+        if (prod && !prod.sold && !isReservedByOther(prod)) {
+            prod.reservedBy = chatSessionId;
+            prod.reservedUntil = Date.now() + 24 * 60 * 60 * 1000;
+        }
         if (!cart.includes(id)) {
             cart.push(id);
             saveLocal();
             renderNav();
+            renderContent();
             showToast('Добавлено в корзину');
         } else {
             currentTab = 'cart';
@@ -1481,6 +1527,11 @@
 
     function removeFromCart(id) {
         cart = cart.filter(cid => cid !== id);
+        const prod = state.products.find(p => p.id === id);
+        if (prod && prod.reservedBy === chatSessionId) {
+            prod.reservedBy = null;
+            prod.reservedUntil = null;
+        }
         saveLocal();
         renderNav();
         renderContent();
@@ -1529,11 +1580,12 @@
         html += `<div class="grid">`;
         items.forEach(p => {
             const inCart = cart.includes(p.id);
+            const reservedOther = isReservedByOther(p);
             html += `
                 <div class="card" id="product-${p.id}">
                     <div class="card-img-wrap">
                         <img src="${p.image}" class="card-img" alt="${p.name}" onclick="openProduct(${p.id})" style="cursor:pointer;">
-                        ${p.sold ? '<div class="badge sold">Продано</div>' : (p.oldPrice ? '<div class="badge">Скидка</div>' : '')}
+                        ${p.sold ? '<div class="badge sold">Продано</div>' : (reservedOther ? '<div class="badge" style="background:var(--pink-accent);">В резерве</div>' : (p.oldPrice ? '<div class="badge">Скидка</div>' : ''))}
                     </div>
                     <div class="card-body">
                         <div>
@@ -1545,11 +1597,13 @@
                             </div>
                         </div>
                         <div>
-                            ${!p.sold ? `
+                            ${!p.sold ? (reservedOther ? `
+                                <button type="button" class="btn btn-outline" disabled>В резерве</button>
+                            ` : `
                                 <button type="button" class="btn ${inCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}, event)">
                                     ${inCart ? 'В корзине' : 'В корзину'}
                                 </button>
-                            ` : ''}
+                            `) : ''}
                             <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="shareProduct(${p.id})">Поделиться</button>
                             ${isAdmin ? `
                                 <div class="admin-controls">
@@ -1739,7 +1793,11 @@
 
         cartItems.forEach(item => {
             const prod = state.products.find(p => p.id === item.id);
-            if (prod) prod.sold = true;
+            if (prod) {
+                prod.sold = true;
+                prod.reservedBy = null;
+                prod.reservedUntil = null;
+            }
         });
 
         const order = {
@@ -1768,6 +1826,7 @@
         saveLocal();
         renderNav();
         renderContent();
+        renderStats();
         showToast('Заказ оформлен. Товары перенесены в «Куплено».');
         await syncToCloud();
     }
@@ -1958,6 +2017,7 @@
         const img = imgs[productSlide];
         const box = document.getElementById('productModalBox');
         const isInCart = cart.includes(p.id);
+        const reservedOther = isReservedByOther(p);
 
         box.innerHTML = `
             <div class="product-modal-img">
@@ -1975,7 +2035,7 @@
                     <span>${p.price} ₽</span>
                 </div>
                 ${p.description ? `<div style="font-size:13px; color:var(--gray-dark); margin:10px 0; white-space:pre-wrap;">${p.description}</div>` : ''}
-                ${!p.sold ? `<button type="button" class="btn ${isInCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}, event); closeProduct();">${isInCart ? 'В корзине' : 'В корзину'}</button>` : '<div class="badge sold" style="position:static; display:inline-block;">Продано</div>'}
+                ${!p.sold ? (reservedOther ? '<div style="color:var(--pink-dark); font-weight:600; margin:8px 0;">В резерве у другого покупателя</div>' : `<button type="button" class="btn ${isInCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}, event); closeProduct();">${isInCart ? 'В корзине' : 'В корзину'}</button>`) : '<div class="badge sold" style="position:static; display:inline-block;">Продано</div>'}
                 <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="shareProduct(${p.id})">Поделиться</button>
             </div>
         `;
@@ -2044,6 +2104,7 @@
         order.status = status;
         saveLocal();
         renderContent();
+        renderStats();
         showToast('Статус заказа обновлён: ' + status);
         await syncToCloud();
     }
@@ -2055,11 +2116,16 @@
         order.cancelled = true;
         order.items.forEach(it => {
             const prod = state.products.find(p => p.id === it.productId);
-            if (prod) prod.sold = false;
+            if (prod) {
+                prod.sold = false;
+                prod.reservedBy = null;
+                prod.reservedUntil = null;
+            }
         });
         saveLocal();
         renderNav();
         renderContent();
+        renderStats();
         showToast('Заказ отменён. Товары возвращены в продажу.');
         await syncToCloud();
 
@@ -2116,9 +2182,26 @@
         }
     });
 
+    setInterval(() => {
+        const now = Date.now();
+        let changed = false;
+        state.products.forEach(p => {
+            if (p.reservedUntil && now > p.reservedUntil) {
+                p.reservedBy = null;
+                p.reservedUntil = null;
+                changed = true;
+            }
+        });
+        if (changed) {
+            saveLocal();
+            renderContent();
+        }
+    }, 60000);
+
     renderNav();
     renderContent();
     renderFooter();
+    renderStats();
     loadFromCloud();
 
     if (window.location.hash.startsWith('#product-')) {
