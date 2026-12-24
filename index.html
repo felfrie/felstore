@@ -608,6 +608,26 @@
             background: var(--pink-light);
             color: var(--black);
         }
+                .to-top-btn {
+            position: fixed;
+            bottom: 80px;
+            right: 20px;
+            width: 44px;
+            height: 44px;
+            background: var(--black);
+            color: var(--pink-light);
+            border: 1px solid var(--pink-light);
+            font-size: 20px;
+            cursor: pointer;
+            z-index: 199;
+            display: none;
+            align-items: center;
+            justify-content: center;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+        }
+        .to-top-btn.show {
+            display: flex;
+        }
     </style>
 </head>
 <body>
@@ -735,7 +755,7 @@
 
     <div id="mainContent"><div class="section-title"><span>Наличие</span></div><div class="empty-state">В этом разделе пока нет товаров.</div></div>
 </div>
-
+<button type="button" id="toTopBtn" class="to-top-btn" onclick="scrollToTop()" title="Наверх">↑</button>
 <button type="button" class="chat-widget-btn" onclick="toggleChat()">
     Написать хозяйке
     <span id="chatBadge" class="chat-badge" style="display:none;">!</span>
@@ -1656,6 +1676,19 @@
         const btn = document.getElementById('themeBtn');
         if (btn) btn.textContent = '🪷';
     }
+        function scrollToTop() {
+        window.scrollTo({ top: 0, behavior: 'smooth' });
+    }
+
+    window.addEventListener('scroll', () => {
+        const btn = document.getElementById('toTopBtn');
+        if (!btn) return;
+        if (window.scrollY > 300) {
+            btn.classList.add('show');
+        } else {
+            btn.classList.remove('show');
+        }
+    });
 </script>
 
 </body></html>
