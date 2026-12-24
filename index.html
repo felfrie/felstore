@@ -757,6 +757,62 @@
             transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
             opacity: 0.9;
         }
+
+        .peek-rating {
+            display: flex;
+            align-items: center;
+            gap: 4px;
+            padding-top: 6px;
+        }
+        .peek-rating__row {
+            display: flex;
+            gap: 4px;
+            position: relative;
+        }
+        .peek-rating__star {
+            background: none;
+            border: none;
+            padding: 0;
+            cursor: pointer;
+            line-height: 0;
+            font-size: 24px;
+            color: var(--gray-light);
+            transition: transform 0.15s ease, color 0.15s ease;
+        }
+        .peek-rating__star[data-lit="true"] {
+            color: var(--pink-light);
+            transform: scale(1.05);
+        }
+        .peek-rating__star:active {
+            transform: scale(0.95);
+        }
+        .peek-rating__star[disabled] {
+            cursor: default;
+        }
+        .peek-rating__tip {
+            position: absolute;
+            top: -26px;
+            left: 0;
+            transform: translateX(-50%);
+            background: var(--black);
+            color: var(--pink-light);
+            font-size: 10px;
+            padding: 3px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+            pointer-events: none;
+            opacity: 0;
+            transition: opacity 0.15s ease;
+        }
+        .peek-rating__tip[data-show="true"] {
+            opacity: 1;
+        }
+        .peek-rating-stars {
+            color: var(--pink-light);
+            font-size: 14px;
+            letter-spacing: 1px;
+            margin-bottom: 4px;
+        }
     </style>
 </head>
 <body>
@@ -1638,7 +1694,16 @@
                     <input type="text" id="revAuthor" placeholder="Ваш ник в Telegram или имя">
                 </div>
                 <div class="form-group">
+                    <label>Оценка</label>
+                    <div id="revRating" class="peek-rating" data-value="0"></div>
+                </div>
+                <div class="form-group">
                     <textarea id="revText" rows="2" placeholder="Напишите ваши впечатления о покупке..."></textarea>
+                </div>
+                <div class="form-group">
+                    <label>Фото (необязательно)</label>
+                    <input type="file" id="revImageFile" accept="image/*" onchange="uploadReviewImage(event)">
+                    <input type="hidden" id="revImageUrl">
                 </div>
                 <button type="button" class="btn" onclick="addReview()">Опубликовать отзыв</button>
             </div>
@@ -1654,24 +1719,111 @@
                             <span>${r.author}</span>
                             <span style="color: var(--gray-dark); font-weight: 400;">${r.date}</span>
                         </div>
+                        <div class="peek-rating-stars">${'★'.repeat(r.rating || 0)}${'☆'.repeat(5 - (r.rating || 0))}</div>
                         <div>${r.text}</div>
+                        ${r.image ? `<img src="${r.image}" alt="Фото отзыва" style="max-width:100%; margin-top:8px; border:1px solid var(--border);">` : ''}
                         ${isAdmin ? `<button type="button" class="btn btn-outline btn-sm" style="margin-top:8px; width:auto;" onclick="deleteReview(${r.id})">Удалить отзыв</button>` : ''}
                     </div>
                 `;
             });
         }
         container.innerHTML = html;
+        initRating(container.querySelector('#revRating'), 0);
+    }
+
+    function initRating(container, initial = 0) {
+        if (!container) return;
+        const labels = ['Ужасно', 'Плохо', 'Нормально', 'Хорошо', 'Отлично'];
+        let value = initial;
+        container.innerHTML = '';
+
+        const row = document.createElement('div');
+        row.className = 'peek-rating__row';
+        container.appendChild(row);
+
+        const tip = document.createElement('div');
+        tip.className = 'peek-rating__tip';
+        row.appendChild(tip);
+
+        const stars = [];
+        for (let i = 0; i < 5; i++) {
+            const star = document.createElement('button');
+            star.type = 'button';
+            star.className = 'peek-rating__star';
+            star.dataset.lit = 'false';
+            star.textContent = '★';
+            star.setAttribute('aria-label', `${i + 1} из 5, ${labels[i]}`);
+            star.onmouseenter = () => {
+                const v = i + 1;
+                stars.forEach((s, idx) => s.dataset.lit = idx < v ? 'true' : 'false');
+                tip.textContent = labels[i];
+                tip.style.left = (star.offsetLeft + star.offsetWidth / 2) + 'px';
+                tip.dataset.show = 'true';
+            };
+            star.onmouseleave = () => {
+                stars.forEach((s, idx) => s.dataset.lit = idx < value ? 'true' : 'false');
+                tip.dataset.show = 'false';
+            };
+            star.onclick = () => {
+                value = value === i + 1 ? 0 : i + 1;
+                container.dataset.value = value;
+                stars.forEach((s, idx) => s.dataset.lit = idx < value ? 'true' : 'false');
+                tip.dataset.show = 'false';
+            };
+            row.appendChild(star);
+            stars.push(star);
+        }
+        stars.forEach((s, idx) => s.dataset.lit = idx < value ? 'true' : 'false');
+        container.dataset.value = value;
+
+        container.tabIndex = 0;
+        container.onkeydown = (e) => {
+            if (e.key === 'ArrowRight' || e.key === 'ArrowUp') {
+                value = Math.min(5, value + 1);
+            } else if (e.key === 'ArrowLeft' || e.key === 'ArrowDown') {
+                value = Math.max(0, value - 1);
+            } else {
+                return;
+            }
+            e.preventDefault();
+            container.dataset.value = value;
+            stars.forEach((s, idx) => s.dataset.lit = idx < value ? 'true' : 'false');
+        };
+    }
+
+    async function uploadReviewImage(event) {
+        const file = event.target.files[0];
+        if (!file) return;
+        showToast('Загрузка фото...');
+        try {
+            const formData = new FormData();
+            formData.append('file', file);
+            formData.append('upload_preset', CLOUDINARY_UPLOAD_PRESET);
+            const res = await fetch(
+                `https://api.cloudinary.com/v1_1/${CLOUDINARY_CLOUD_NAME}/image/upload`,
+                { method: 'POST', body: formData }
+            );
+            if (!res.ok) throw new Error('Ошибка загрузки');
+            const data = await res.json();
+            document.getElementById('revImageUrl').value = data.secure_url;
+            showToast('Фото загружено');
+        } catch (e) {
+            showToast('Ошибка загрузки фото: ' + e.message);
+        }
     }
 
     async function addReview() {
         const author = document.getElementById('revAuthor').value.trim() || 'Покупатель';
         const text = document.getElementById('revText').value.trim();
+        const ratingEl = document.getElementById('revRating');
+        const rating = ratingEl ? Number(ratingEl.dataset.value) : 0;
+        const image = document.getElementById('revImageUrl') ? document.getElementById('revImageUrl').value : '';
         if (!text) {
             showToast('Напишите текст отзыва');
             return;
         }
         const date = new Date().toLocaleDateString('ru-RU');
-        state.reviews.unshift({ id: Date.now(), author, text, date });
+        state.reviews.unshift({ id: Date.now(), author, text, date, rating, image });
         renderContent();
         showToast('Отзыв добавлен');
         await syncToCloud();
