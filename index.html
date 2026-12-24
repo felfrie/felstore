@@ -707,6 +707,56 @@
             font-size: 12px;
             color: var(--gray-dark);
         }
+
+        @keyframes fadeInUp {
+            from { opacity: 0; transform: translateY(12px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+        @keyframes modalIn {
+            from { opacity: 0; transform: scale(0.96); }
+            to { opacity: 1; transform: scale(1); }
+        }
+
+        .card {
+            animation: fadeInUp 0.35s ease both;
+            transition: transform 0.2s ease, box-shadow 0.2s ease;
+        }
+        .card:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.10);
+        }
+        .modal-overlay.open .modal-box,
+        .product-modal.open .product-modal-box {
+            animation: modalIn 0.22s ease;
+        }
+        .product-modal.open { animation: fadeIn 0.2s ease; }
+        .chat-box.open { animation: fadeInUp 0.25s ease; }
+        .toast { animation: fadeIn 0.25s ease; }
+        .btn, .nav-tab {
+            transition: background 0.2s ease, color 0.2s ease, border-color 0.2s ease, transform 0.15s ease;
+        }
+        .btn:active { transform: scale(0.98); }
+
+        .fly-to-cart {
+            position: fixed;
+            width: 44px;
+            height: 44px;
+            background: var(--pink-dark);
+            color: var(--bg-white);
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            font-size: 18px;
+            z-index: 650;
+            pointer-events: none;
+            transition: all 0.6s cubic-bezier(0.4, 0, 0.2, 1);
+            opacity: 0.9;
+        }
     </style>
 </head>
 <body>
@@ -834,6 +884,19 @@
                 <button type="button" class="btn" onclick="openExportModal()">Код с ключами</button>
             </div>
         </div>
+
+        <div class="admin-block">
+            <label>Футер (текст и ссылки)</label>
+            <div class="form-group">
+                <label>Текст футера</label>
+                <input type="text" id="footerText" placeholder="© felfrie. Сделано с ♥">
+            </div>
+            <div class="form-group">
+                <label>Ссылки (название | URL, по одной на строке)</label>
+                <textarea id="footerLinks" rows="3" placeholder="Telegram | https://t.me/FELFRIE_bot&#10;Сайт | https://felfrie.github.io/felstore/"></textarea>
+            </div>
+            <button type="button" class="btn btn-pink" onclick="saveFooter()">Сохранить футер</button>
+        </div>
     </div>
 
     <div id="mainContent"><div class="section-title"><span>Наличие</span></div><div class="empty-state">В этом разделе пока нет товаров.</div></div>
@@ -866,6 +929,8 @@
 <div id="productModal" class="product-modal">
     <div class="product-modal-box" id="productModalBox"></div>
 </div>
+
+<footer id="siteFooter" style="text-align:center; padding:24px 16px; color:var(--gray-dark); font-size:12px; border-top:1px solid var(--border); margin-top:40px;"></footer>
 
 <script id="cloudConfig" type="application/json">{
   "binId": "6b2a7fd020bef432c73f1305",
@@ -932,6 +997,15 @@
     if (!state.tabs.some(t => t.id === 'myorders')) {
         state.tabs.push({ id: 'myorders', name: 'Мои заказы', system: true });
     }
+    if (!state.footer) {
+        state.footer = {
+            text: '© felfrie. Сделано с ♥',
+            links: [
+                { name: 'Telegram', url: 'https://t.me/FELFRIE_bot' },
+                { name: 'Сайт', url: 'https://felfrie.github.io/felstore/' }
+            ]
+        };
+    }
 
     let cart = JSON.parse(localStorage.getItem('felfrie_cart')) || [];
     let currentTab = 'stock';
@@ -984,9 +1058,19 @@
                     if (!state.tabs.some(t => t.id === 'myorders')) {
                         state.tabs.push({ id: 'myorders', name: 'Мои заказы', system: true });
                     }
+                    if (!state.footer) {
+                        state.footer = {
+                            text: '© felfrie. Сделано с ♥',
+                            links: [
+                                { name: 'Telegram', url: 'https://t.me/FELFRIE_bot' },
+                                { name: 'Сайт', url: 'https://felfrie.github.io/felstore/' }
+                            ]
+                        };
+                    }
                     saveLocal();
                     renderNav();
                     renderContent();
+                    renderFooter();
                     setCloudStatus('Облако активно');
                 }
             } else {
@@ -1109,6 +1193,9 @@
             document.getElementById('tgChatId').value = state.tg.chatId || '';
             document.getElementById('cloudKey').value = cloud.apiKey || '';
             document.getElementById('cloudBinId').value = cloud.binId || '';
+            document.getElementById('footerText').value = (state.footer && state.footer.text) || '';
+            document.getElementById('footerLinks').value = ((state.footer && state.footer.links) || [])
+                .map(l => `${l.name} | ${l.url}`).join('\n');
             updateTabSelect();
             renderNav();
             renderContent();
@@ -1186,6 +1273,38 @@
             };
             nav.appendChild(btn);
         });
+    }
+
+    function renderFooter() {
+        const el = document.getElementById('siteFooter');
+        if (!el) return;
+        const f = state.footer || { text: '', links: [] };
+        const linksHtml = (f.links || []).map(l =>
+            `<a href="${l.url}" target="_blank" style="color:var(--pink-dark); text-decoration:none; margin:0 8px;">${l.name}</a>`
+        ).join('');
+        el.innerHTML = `
+            <div style="margin-bottom:8px;">${linksHtml}</div>
+            <div>${f.text || ''}</div>
+        `;
+    }
+
+    async function saveFooter() {
+        const text = document.getElementById('footerText').value.trim();
+        const raw = document.getElementById('footerLinks').value.trim();
+        const links = [];
+        if (raw) {
+            raw.split('\n').forEach(line => {
+                const parts = line.split('|').map(s => s.trim());
+                if (parts.length === 2 && parts[0] && parts[1]) {
+                    links.push({ name: parts[0], url: parts[1] });
+                }
+            });
+        }
+        state.footer = { text, links };
+        saveLocal();
+        renderFooter();
+        showToast('Футер сохранён');
+        await syncToCloud();
     }
 
     async function addCustomTab() {
@@ -1325,7 +1444,29 @@
         await syncToCloud();
     }
 
-    function addToCart(id) {
+    function flyToCart(startEl) {
+        const target = document.getElementById('navTabs');
+        if (!target || !startEl) return;
+        const start = startEl.getBoundingClientRect();
+        const end = target.getBoundingClientRect();
+        const fly = document.createElement('div');
+        fly.className = 'fly-to-cart';
+        fly.textContent = '🛍';
+        fly.style.left = start.left + start.width / 2 - 22 + 'px';
+        fly.style.top = start.top + start.height / 2 - 22 + 'px';
+        document.body.appendChild(fly);
+        requestAnimationFrame(() => {
+            fly.style.left = end.left + end.width / 2 - 22 + 'px';
+            fly.style.top = end.top + end.height / 2 - 22 + 'px';
+            fly.style.transform = 'scale(0.4)';
+            fly.style.opacity = '0';
+        });
+        setTimeout(() => fly.remove(), 700);
+    }
+
+    function addToCart(id, event) {
+        const btn = event && event.target ? event.target : null;
+        if (btn) flyToCart(btn);
         if (!cart.includes(id)) {
             cart.push(id);
             saveLocal();
@@ -1405,7 +1546,7 @@
                         </div>
                         <div>
                             ${!p.sold ? `
-                                <button type="button" class="btn ${inCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id})">
+                                <button type="button" class="btn ${inCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}, event)">
                                     ${inCart ? 'В корзине' : 'В корзину'}
                                 </button>
                             ` : ''}
@@ -1834,7 +1975,7 @@
                     <span>${p.price} ₽</span>
                 </div>
                 ${p.description ? `<div style="font-size:13px; color:var(--gray-dark); margin:10px 0; white-space:pre-wrap;">${p.description}</div>` : ''}
-                ${!p.sold ? `<button type="button" class="btn ${isInCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}); closeProduct();">${isInCart ? 'В корзине' : 'В корзину'}</button>` : '<div class="badge sold" style="position:static; display:inline-block;">Продано</div>'}
+                ${!p.sold ? `<button type="button" class="btn ${isInCart ? 'btn-pink' : ''}" onclick="addToCart(${p.id}, event); closeProduct();">${isInCart ? 'В корзине' : 'В корзину'}</button>` : '<div class="badge sold" style="position:static; display:inline-block;">Продано</div>'}
                 <button type="button" class="btn btn-outline btn-sm" style="margin-top:6px;" onclick="shareProduct(${p.id})">Поделиться</button>
             </div>
         `;
@@ -1977,6 +2118,7 @@
 
     renderNav();
     renderContent();
+    renderFooter();
     loadFromCloud();
 
     if (window.location.hash.startsWith('#product-')) {
