@@ -806,6 +806,11 @@
       "name": "Корзина",
       "system": true
     },
+        {
+      "id": "myorders",
+      "name": "Мои заказы",
+      "system": true
+    }
     {
       "id": "sold",
       "name": "Куплено",
@@ -835,7 +840,7 @@
 
     let state = JSON.parse(localStorage.getItem('felfrie_state')) || JSON.parse(document.getElementById('appData').textContent);
     if (!state.adminHash) state.adminHash = DEFAULT_HASH;
-
+    if (!state.orders) state.orders = [];
     let cart = JSON.parse(localStorage.getItem('felfrie_cart')) || [];
     let currentTab = 'stock';
     let isAdmin = false;
@@ -1232,7 +1237,10 @@
             renderCart(container);
             return;
         }
-
+if (currentTab === 'myorders') {
+    renderMyOrders(container);
+    return;
+}
         let items = [];
         if (currentTab === 'sold') {
             items = state.products.filter(p => p.sold);
@@ -1467,7 +1475,27 @@
             const prod = state.products.find(p => p.id === item.id);
             if (prod) prod.sold = true;
         });
-
+                const order = {
+            id: Date.now(),
+            sessionId: chatSessionId,
+            user: user,
+            items: cartItems.map(i => ({
+                productId: i.id,
+                name: i.name,
+                size: i.size,
+                price: i.price,
+                image: i.image
+            })),
+            total: total,
+            delivery: selectedDelivery,
+            city: city,
+            pvz: pvz,
+            status: 'новый',
+            createdAt: new Date().toLocaleString('ru-RU'),
+            reviewed: false,
+            cancelled: false
+        };
+        state.orders.unshift(order);
         cart = [];
         saveLocal();
         renderNav();
